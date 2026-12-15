@@ -1,5 +1,10 @@
 # data-librarian
 
+> **Deprecated.** This repository is no longer maintained and will receive no further changes.
+> For IGI, receiving and checking sequencing data, running QC and posting Slack notices are now done by
+> [igi-automaton](https://github.com/igi-unc/igi-automaton), and the data is catalogued in
+> [igi-lims](https://github.com/igi-unc/igi-lims). The code below is kept for reference.
+
 One code base for several Slack "librarian" apps that monitor and accession sequencing
 data, for example **IGI Data Librarian** (`/igi-status`, ...) and **PIRL Data Librarian**
 (`/pirl-status`, ...). Each Slack app is an *instance* with its own TOML file in `instances/`.
