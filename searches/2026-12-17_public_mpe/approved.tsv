@@ -8,4 +8,4 @@
 #                Without it the probe fetches one library and says so, rather than calling it a patient.
 # approved_by / approved_on   who decided and when
 study_key	accession	approved	scope	source	patient_regex	approved_by	approved_on	note
-Sneddon2018	PRJNA419420	yes	patient		^(MMCL_\d+)	NA	NA	lens-plus, open at ENA/SRA. Pending the decisions in open item 23: cultured effusion cells, mesothelioma rather than carcinoma, and single-end Ion Torrent reads the pipeline cannot currently run.
+Sneddon2018	PRJNA419420	yes	patient		^(MMCL_\d+)	NA	NA	lens-plus, 30 patients, 345.6 GB. Access is NOT the obstacle: open at ENA/SRA, and the fast AWS route plus conversion gives byte-identical reads (verified 2026-12-18). The blocker is the pipeline: these are single-end short reads, which LENS prepares and then drops with no error, so a run would report success having analysed nothing. staging/fetch.py refuses this study for that reason. Also pending in open item 23: cultured effusion cells, and mesothelioma rather than carcinoma.

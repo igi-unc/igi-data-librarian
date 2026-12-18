@@ -105,7 +105,8 @@ def load_capabilities(path: Path = CAPABILITIES) -> dict:
     return yaml.safe_load(path.read_text())
 
 
-def assess(obs: Observation, claimed: dict, caps: dict | None = None) -> Assessment:
+def assess(obs: Observation, claimed: dict, caps: dict | None = None,
+           layout_source: str | None = None) -> Assessment:
     """Can the pipeline run this?
 
     A blocker means it cannot, as the pipeline stands. An advisory means it will run and the result
@@ -118,7 +119,10 @@ def assess(obs: Observation, claimed: dict, caps: dict | None = None) -> Assessm
 
     # Layout. Observed first; the record's claim only where nothing could be read.
     layout = obs.layout if obs.layout != "NA" else (claimed.get("layout") or "NA")
-    source_of_layout = "observed" if obs.layout != "NA" else "claimed (nothing could be read)"
+    # Saying "observed" of a layout nobody looked at would be the same error this whole project
+    # keeps correcting, so the caller may name where the layout came from.
+    source_of_layout = layout_source or (
+        "observed" if obs.layout != "NA" else "claimed (nothing could be read)")
 
     if layout == "single":
         se = layout_caps.get("single_end_short_read", {})

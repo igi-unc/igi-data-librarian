@@ -16,6 +16,7 @@ staging/
 │   ├── geo.py         GEO: supplementary files and matrices, open, no credentials
 │   ├── ega.py         EGA: resolve-only - what a controlled dataset holds, not the data
 │   └── dbgap.py       dbGaP: resolve-only - released versions, not a file manifest
+├── fetch.py           a whole approved study, resumably; AWS by default
 ├── capabilities/
 │   ├── raft_capabilities.yaml   what the pipeline can actually handle — DERIVED from its code
 │   └── refresh.py               re-derives it; --check fails on drift
@@ -72,6 +73,27 @@ checksums, so every fetch through it reports `computed-only`.
 **dbGaP's data genuinely requires permission**: an eRA Commons login, an approved Data Access
 Request and a `.ngc` repository key used with `prefetch`. That is a committee decision, not a
 credential that can be configured.
+
+## Fetching a whole study
+
+```
+python3 staging/fetch.py --search searches/<dir> --study KEY        # plan and stop
+python3 staging/fetch.py --search searches/<dir> --study KEY --go   # fetch
+```
+
+Planning is the default. Nothing of this size should begin because a command was typed slightly
+wrong, so `--go` is required, `--max-gb` caps a plan, and free space is checked before the first
+byte.
+
+**The default route is the SRA mirror on AWS.** On the same run from a compute node it moved 100 MB
+at 21.0 MB/s against ENA's 1.2, and a complete 5.3 GB object at 15.6 MB/s. It delivers `.sra`, so
+conversion is a later step — and conversion costs nothing: the same run fetched both ways gave
+byte-identical sequences. `--source ena` takes FASTQ directly and accepts the slower route.
+
+**It refuses a study the pipeline cannot run.** Fetching hundreds of gigabytes the workflow would
+silently drop is the most expensive mistake available here, and it is not hypothetical — the first
+study to reach this point is 345.6 GB of single-end reads, which LENS prepares and then drops with
+no error. `--force` overrides and records the reason in the request.
 
 ## Verdicts
 
