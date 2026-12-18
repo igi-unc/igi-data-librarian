@@ -1,0 +1,18 @@
+# Download test suite: one small, real, public unit of data from each source a dataset might
+# reasonably come from. The studies are irrelevant - these are chosen for being SMALL, public and
+# stable, so the suite can run often and prove the machinery rather than the biology.
+#
+# expect_status    ok | failed | not-implemented      what a correct run produces
+# expect_layout    paired | single | NA               what observing the DATA should conclude
+# expect_checksum  matched | computed-only | absent   `computed-only` is correct where a source
+#                                                     publishes no checksum; it is not a failure
+# max_bytes        a guard: a fixture that grows past this is no longer a fast test
+key	source	accession	expect_status	expect_layout	expect_checksum	max_bytes	why_this_fixture
+ena_single_tiny	ena	ERR1160846	ok	single	matched	200000	18 KB, 283 reads, Illumina SINGLE. The fast end-to-end case: resolve, fetch, verify md5, read the data, assess.
+ena_multifile_454	ena	SRR000001	ok	paired	matched	120000000	Three FASTQ for one run on an LS454 platform. Exercises multi-file handling and the non-Illumina advisory, which no Illumina fixture reaches.
+sra_aws_tiny	sra_aws	ERR1160846	ok	NA	computed-only	200000	The same run through the mirror: delivers .sra, publishes no checksum, and must report conversion-required rather than guessing at the reads.
+sra_aws_midsize	sra_aws	SRR13255545	ok	NA	computed-only	90000000	76 MB through the mirror: enough to measure throughput honestly, small enough to stay a test.
+ega_controlled	ega	EGAD00001008341	not-implemented	NA	absent	0	A real controlled EGA dataset. Must report not-implemented with its access route, never crash and never silently skip.
+dbgap_controlled	dbgap	phs002659	not-implemented	NA	absent	0	A real dbGaP study. Same contract as EGA.
+geo_series	geo	GSE243446	not-implemented	NA	absent	0	A real GEO series. Reads are not deposited there, so this must be refused by name rather than attempted.
+pride_massspec	pride	PXD054498	not-implemented	NA	absent	0	A real PRIDE deposit of pleural-effusion mass spectrometry: the highest-value data type and no implemented source.
