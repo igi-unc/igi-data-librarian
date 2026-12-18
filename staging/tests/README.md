@@ -27,9 +27,9 @@ proves the machinery rather than the biology and can be run often.
 | `ena_multifile_454` | ena | Three FASTQ for one run on LS454. Multi-file handling and the non-Illumina advisory, which no Illumina fixture reaches. Reads measured at 28–750 bp. |
 | `sra_aws_tiny` | sra_aws | The same run through the mirror: `.sra`, no published checksum, conversion-required rather than a guess at the reads. |
 | `sra_aws_midsize` | sra_aws | 76 MB: enough to measure throughput honestly, small enough to stay a test. |
-| `ega_controlled` | ega | A real controlled EGA dataset. |
-| `dbgap_controlled` | dbgap | A real dbGaP study. |
-| `geo_series` | geo | A real GEO series — reads are not deposited there, so it must be refused by name. |
+| `ega_controlled` | ega | A real controlled EGA dataset: 74 files, 7.04 TB, md5 for every one, all public. Tests that resolve answers fully **and** fetch refuses by name. |
+| `dbgap_controlled` | dbgap | A real dbGaP study. Less is public than at EGA — released versions, not a manifest — which the source states rather than implying. |
+| `geo_small_suppl` | geo | A real GEO series, fetching only its smallest supplementary file. No credentials; no published checksums, so `computed-only` is correct. |
 | `pride_massspec` | pride | A real PRIDE deposit of pleural-effusion mass spectrometry: the highest-value data type, and no implemented source. |
 
 ## Transport problems are not failures

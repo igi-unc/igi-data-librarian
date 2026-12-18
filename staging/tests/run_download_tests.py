@@ -52,6 +52,36 @@ def check(fx: dict, tmp: Path, keep: bool) -> dict:
            "detail": "", "bytes": 0, "seconds": 0.0, "throughput_mb_s": 0.0}
 
     src = by_name(src_name)
+    if src is not None and src.capabilities().resolve_only:
+        # A resolve-only source must answer fully about what is there and refuse to fetch, naming
+        # the route. Both halves are the test: a silent refusal is as wrong as a silent download.
+        try:
+            files = src.resolve(acc)
+        except Exception as e:
+            out.update(result="transport", detail=f"{type(e).__name__}: {str(e)[:110]}")
+            return out
+        real = [f for f in files if f.bytes_expected or f.name]
+        if not real:
+            out["detail"] = "resolve-only source returned nothing to describe"
+            return out
+        fr = src.fetch(files[0], tmp / key)
+        if fr.status != "unavailable":
+            out["detail"] = f"fetch returned {fr.status}; a resolve-only source must refuse"
+            return out
+        if not fr.error:
+            out["detail"] = "refused without naming the access route"
+            return out
+        total = sum(f.bytes_expected or 0 for f in files)
+        md5s = sum(1 for f in files if f.md5_published)
+        if fx["expect_status"] != "resolve-only":
+            out["detail"] = f"source is resolve-only but the fixture expects {fx['expect_status']}"
+            return out
+        size = f", {total/1e12:.2f} TB" if total else ""
+        out.update(result="PASS",
+                   detail=f"{len(files)} file(s) described{size}, md5 for {md5s}; "
+                          f"refused: {fr.error[:60]}")
+        return out
+
     if src is None:
         reason = DECLARED_NOT_IMPLEMENTED.get(src_name)
         if fx["expect_status"] == "not-implemented" and reason:
@@ -67,6 +97,12 @@ def check(fx: dict, tmp: Path, keep: bool) -> dict:
         if not real:
             out["detail"] = "resolve returned no fetchable file"
             return out
+
+        if (fx.get("fetch") or "all").strip() == "smallest":
+            # Some deposits hold a 1.3 GB object beside a 750 KB one. A fixture says which it wants
+            # rather than the runner inferring it from a size guard, so what is tested is explicit.
+            sized = [f for f in real if f.bytes_expected]
+            real = [min(sized or real, key=lambda f: f.bytes_expected or 0)]
 
         started = time.time()
         results = [src.fetch(rf, work) for rf in real]

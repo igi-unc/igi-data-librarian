@@ -17,21 +17,29 @@ A probe records which source it used and what throughput it saw, so this order s
 from __future__ import annotations
 
 from .base import Source
+from .dbgap import DbGapSource
+from .ega import EgaSource
 from .ena import EnaSource
+from .geo import GeoSource
 from .sra_aws import SraAwsSource
 
-# Order is preference, best first.
-SOURCES: list[Source] = [SraAwsSource(), EnaSource()]
+# Order is preference, best first. Resolve-only sources sit here too: they cannot fetch, but they
+# answer fully about what a controlled dataset contains, which is what decides whether to apply.
+SOURCES: list[Source] = [SraAwsSource(), EnaSource(), GeoSource(), EgaSource(), DbGapSource()]
 
-# Sources that exist as resources but are not implemented. Named so a probe over a search reports
-# "not implemented" rather than "unknown accession", which are different answers.
+# Resources with no source at all. Named so a probe reports "not implemented" rather than "unknown
+# accession", which are different answers.
 DECLARED_NOT_IMPLEMENTED = {
-    "ega": "controlled; a data access agreement is provided on request by the study's committee",
-    "dbgap": "controlled; requires an approved application and a repository key",
-    "geo": "open; supplementary files and matrices rather than reads",
-    "pride": "open; mass spectrometry",
+    "pride": "open; mass spectrometry, and no reader for its formats on this cluster",
     "synapse": "registered; account and sometimes a use agreement",
+    "cellxgene": "open; processed single-cell data through its own API",
+    "zenodo": "open; arbitrary deposits",
 }
+
+
+def resolve_only(name: str) -> bool:
+    s = by_name(name)
+    return bool(s and s.capabilities().resolve_only)
 
 
 def for_accession(accession: str, prefer: str | None = None) -> list[Source]:

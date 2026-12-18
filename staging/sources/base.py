@@ -60,11 +60,17 @@ class SourceCapabilities:
     name: str
     requires_credentials: bool
     access_tier: str                # open | registered | controlled   (same words as a search's tier 1)
-    delivers: str                   # fastq | sra | mixed
+    delivers: str                   # fastq | sra | matrix | mixed
     supports_resume: bool
     supports_ranges: bool
     access_route: str = ""          # for controlled sources: the committee or application route
     caveats: tuple[str, ...] = ()
+    # Resolving and fetching need different permissions, and conflating them wastes the gap.
+    # A controlled archive will tell anyone, without credentials, what a dataset contains: how many
+    # files, how large, under which committee. That is exactly what has to be known BEFORE applying
+    # for access - and an application made without it is wasted effort. So a resolve-only source
+    # answers resolve() fully and refuses fetch() with the route named, rather than being absent.
+    resolve_only: bool = False
 
 
 @dataclass
@@ -129,6 +135,16 @@ class Source:
           * size and md5 checked against the record; a mismatch fails rather than warning, because
             a changed size can mean the deposit was withdrawn or replaced.
         """
+        caps = self.capabilities()
+        if caps.resolve_only:
+            # Not a failure: the file is real, its size and checksum are known, and the route to it
+            # is named. Reported with the same word a search uses for data that cannot be obtained.
+            return FetchResult(
+                source=self.name, accession=rf.accession, name=rf.name, ok=False,
+                status="unavailable",
+                error=f"{caps.access_tier}: {caps.access_route or 'credentials required'}",
+                md5_published=rf.md5_published)
+
         dest_dir = Path(dest_dir)
         dest_dir.mkdir(parents=True, exist_ok=True)
         final = dest_dir / rf.name

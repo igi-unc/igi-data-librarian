@@ -12,7 +12,10 @@ staging/
 │   ├── base.py        the Source contract, the shared fetch, and every verification
 │   ├── registry.py    which source serves an accession, and the preference order with its evidence
 │   ├── ena.py         ENA/EBI: FASTQ over anonymous HTTPS
-│   └── sra_aws.py     NCBI SRA mirror on AWS: the .sra object, fast
+│   ├── sra_aws.py     NCBI SRA mirror on AWS: the .sra object, fast
+│   ├── geo.py         GEO: supplementary files and matrices, open, no credentials
+│   ├── ega.py         EGA: resolve-only - what a controlled dataset holds, not the data
+│   └── dbgap.py       dbGaP: resolve-only - released versions, not a file manifest
 ├── capabilities/
 │   ├── raft_capabilities.yaml   what the pipeline can actually handle — DERIVED from its code
 │   └── refresh.py               re-derives it; --check fails on drift
@@ -41,6 +44,34 @@ The approval gate lives with the search it belongs to: `searches/<search>/approv
 `../tmp_<search_key>`. **Outside the repository is the right answer**: this repository is public,
 and controlled-access reads do not belong inside it even for the minutes a probe takes. A gitignored
 directory in the tree is one `git add -f` away from a disclosure that cannot be undone.
+
+## Resolving and fetching need different permissions
+
+Keeping these apart is what makes a controlled archive useful instead of a dead end. EGA will tell
+anyone, with no account, that a dataset holds 74 files totalling 7.04 TB with a published MD5 for
+every one, and name the committee that governs them. None of it can be downloaded without a signed
+agreement — but all of it is what decides whether applying is worth it, and an application made
+without it is wasted effort. Establishing that before applying is exactly what Gate A screening is
+for.
+
+So a **resolve-only** source answers `resolve()` in full and refuses `fetch()` with the route named,
+reported as `unavailable` — the same word a search uses for data that cannot be obtained. That is
+declared in its capabilities, not special-cased by callers.
+
+| source | resolve | fetch | what is public |
+|---|---|---|---|
+| `ena`, `sra_aws`, `geo` | yes | yes | everything |
+| `ega` | yes | **no** | datasets, sample counts, every file's size and MD5, the governing policy |
+| `dbgap` | partly | **no** | released versions only — not a file manifest, and the source says so |
+
+**GEO needs no credentials at all.** It was absent from the first pass because that pass covered
+sources serving *reads*, and GEO holds processed data: matrices, metadata tables, serialised
+objects. A series' reads live in SRA and are reached through `ena` and `sra_aws`. GEO publishes no
+checksums, so every fetch through it reports `computed-only`.
+
+**dbGaP's data genuinely requires permission**: an eRA Commons login, an approved Data Access
+Request and a `.ngc` repository key used with `prefetch`. That is a committee decision, not a
+credential that can be configured.
 
 ## Verdicts
 

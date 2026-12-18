@@ -2,17 +2,21 @@
 # reasonably come from. The studies are irrelevant - these are chosen for being SMALL, public and
 # stable, so the suite can run often and prove the machinery rather than the biology.
 #
-# expect_status    ok | failed | not-implemented      what a correct run produces
+# expect_status    ok | resolve-only | failed | not-implemented     what a correct run produces
+#                  resolve-only: the source describes what is there and refuses to fetch,
+#                  naming the route. Both halves are tested.
 # expect_layout    paired | single | NA               what observing the DATA should conclude
 # expect_checksum  matched | computed-only | absent   `computed-only` is correct where a source
 #                                                     publishes no checksum; it is not a failure
+# fetch            all | smallest   which of the resolved files to pull. `smallest` keeps a
+#                  fixture fast where a deposit holds large files beside small ones.
 # max_bytes        a guard: a fixture that grows past this is no longer a fast test
-key	source	accession	expect_status	expect_layout	expect_checksum	max_bytes	why_this_fixture
-ena_single_tiny	ena	ERR1160846	ok	single	matched	200000	18 KB, 283 reads, Illumina SINGLE. The fast end-to-end case: resolve, fetch, verify md5, read the data, assess.
-ena_multifile_454	ena	SRR000001	ok	paired	matched	120000000	Three FASTQ for one run on an LS454 platform. Exercises multi-file handling and the non-Illumina advisory, which no Illumina fixture reaches.
-sra_aws_tiny	sra_aws	ERR1160846	ok	NA	computed-only	200000	The same run through the mirror: delivers .sra, publishes no checksum, and must report conversion-required rather than guessing at the reads.
-sra_aws_midsize	sra_aws	SRR13255545	ok	NA	computed-only	90000000	76 MB through the mirror: enough to measure throughput honestly, small enough to stay a test.
-ega_controlled	ega	EGAD00001008341	not-implemented	NA	absent	0	A real controlled EGA dataset. Must report not-implemented with its access route, never crash and never silently skip.
-dbgap_controlled	dbgap	phs002659	not-implemented	NA	absent	0	A real dbGaP study. Same contract as EGA.
-geo_series	geo	GSE243446	not-implemented	NA	absent	0	A real GEO series. Reads are not deposited there, so this must be refused by name rather than attempted.
-pride_massspec	pride	PXD054498	not-implemented	NA	absent	0	A real PRIDE deposit of pleural-effusion mass spectrometry: the highest-value data type and no implemented source.
+key	source	accession	expect_status	expect_layout	expect_checksum	fetch	max_bytes	why_this_fixture
+ena_single_tiny	ena	ERR1160846	ok	single	matched	all	200000	18 KB, 283 reads, Illumina SINGLE. The fast end-to-end case: resolve, fetch, verify md5, read the data, assess.
+ena_multifile_454	ena	SRR000001	ok	paired	matched	all	120000000	Three FASTQ for one run on an LS454 platform. Exercises multi-file handling and the non-Illumina advisory, which no Illumina fixture reaches.
+sra_aws_tiny	sra_aws	ERR1160846	ok	NA	computed-only	all	200000	The same run through the mirror: delivers .sra, publishes no checksum, and must report conversion-required rather than guessing at the reads.
+sra_aws_midsize	sra_aws	SRR13255545	ok	NA	computed-only	all	90000000	76 MB through the mirror: enough to measure throughput honestly, small enough to stay a test.
+ega_controlled	ega	EGAD00001008341	resolve-only	NA	absent	all	0	A real controlled EGA dataset. Everything needed to decide whether to apply is public: 74 files, 7 TB, md5 for each, and the committee. The data is not.
+dbgap_controlled	dbgap	phs002659	resolve-only	NA	absent	all	0	A real dbGaP study. Less is public than at EGA: released versions, not a file manifest, which the source states rather than implying.
+geo_small_suppl	geo	GSE243446	ok	NA	computed-only	smallest	2000000	A real GEO series, fetching only its smallest supplementary file. GEO needs no credentials at all and publishes no checksums, so computed-only is the correct answer here.
+pride_massspec	pride	PXD054498	not-implemented	NA	absent	all	0	A real PRIDE deposit of pleural-effusion mass spectrometry: the highest-value data type and no implemented source.
