@@ -1,0 +1,4 @@
+tumour_DNA_WXS	normal_DNA_WXS	tumour_RNA	minimum_set	patients
+yes	yes	yes	yes	24
+yes	yes	-	no	3
+-	-	yes	no	3

@@ -1,0 +1,166 @@
+---
+title: "Public data on malignant pleural effusion"
+subtitle: "What exists, and the one cohort that qualifies"
+date: 2026-12-18
+format:
+  typst:
+    papersize: us-letter
+    margin: { x: 2cm, y: 2.2cm }
+    fontsize: 10pt
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r setup}
+suppressPackageStartupMessages({
+  library(data.table); library(ggplot2); library(tinytable)
+})
+source(file.path("..", "labels.R"))    # LABELS, LABEL_OF, COUNTED_LABELS
+source(file.path("..", "palette.R"))   # colours keyed on LABELS; needs labels.R first
+
+# Standard theme from the shared plotting folder where this machine has one (figures FIG-T01);
+# otherwise the documented fallback (FIG-P06), so the report renders anywhere.
+style_dir <- Sys.getenv("IGI_PLOT_STYLE_DIR", "")
+loaded_style <- FALSE
+if (nzchar(style_dir) && file.exists(file.path(style_dir, "load_plot_style.R"))) {
+  source(file.path(style_dir, "load_plot_style.R"))
+  load_plot_style(plotting_dir = style_dir)   # defines standard_theme() and shared_colors
+  loaded_style <- exists("standard_theme")
+}
+if (!loaded_style) {
+  standard_theme <- function() {
+    theme_bw(base_size = 10) +
+      theme(plot.title = element_text(face = "bold"),
+            axis.title = element_text(face = "bold"),
+            axis.text = element_text(colour = "grey15"),
+            panel.grid.minor = element_blank())
+  }
+}
+
+D <- function(f) fread(file.path("data", f), sep = "\t", na.strings = c("", "NA"))
+headline <- D("headline.tsv")
+by_axis  <- D("by_axis.tsv")
+overlap  <- D("cli_overlap.tsv")
+combos   <- D("candidate_combos.tsv")
+counts   <- D("counts.tsv")
+
+CT <- function(m) counts[measure == m, value]
+n_studies <- CT("studies assessed")
+n_agents  <- CT("agents")
+```
+
+## The answer
+
+```{r intro}
+#| output: asis
+cat(sprintf(
+"%s independent agents assessed **%d studies** in the public sequence archives, the controlled-access
+archives and the published literature, looking for malignant pleural effusion cohorts carrying the
+three sequencing types our pipeline needs on the same patient: tumour DNA, matched normal DNA and
+tumour RNA.\n\n", c("One","Two","Three","Four","Five","Six")[n_agents], n_studies))
+```
+
+## What the labels mean
+
+```{r labels}
+tt(data.table(
+  Label = verdict_levels,
+  Meaning = c("More than the minimum set, or any measured-effect data",
+              "Runnable today, nothing new",
+              "Incomplete for prediction",
+              "Nothing to stage",
+              "Did not pass the subject gate"),
+  `Data types that must be present` = c(
+    "Tumour DNA + normal DNA + tumour RNA, plus at least one more type; or mass spectrometry or a functional assay, whatever else is present",
+    "Exactly tumour DNA + normal DNA + tumour RNA",
+    "Fewer than those three, or types that cannot be tied to one patient",
+    "Processed outputs with no reads; data that cannot be obtained at all; cell lines, animal, reference or tooling material",
+    "The specimen was not malignant pleural effusion, or the record never said what it was")
+), width = c(0.20, 0.25, 0.55)) |>
+  style_tt(i = 0, bold = TRUE) |>
+  style_tt(j = 1, monospace = TRUE) |>
+  style_tt(fontsize = 0.85)
+```
+
+For this report, **data** means source reads, not processed outputs such as count matrices,
+expression tables or analysis results.
+
+```{r fig-verdicts}
+#| fig-width: 6.5
+#| fig-height: 2.2
+#| fig-cap: !expr sprintf("Verdicts given to the %d studies assessed.", n_studies)
+d <- copy(headline)
+d[, label := factor(label, levels = rev(verdict_levels))]
+ggplot(d, aes(x = studies, y = label, fill = label)) +
+  geom_col(width = 0.72) +
+  geom_text(aes(label = studies), hjust = -0.25, size = 3.1, colour = "grey15") +
+  scale_fill_manual(values = verdict_colors, guide = "none") +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.12))) +
+  labs(x = "Studies", y = NULL) +
+  standard_theme()
+```
+
+## What is usable
+
+```{r headline}
+h <- copy(headline)
+# Blank where nobody counted (the label is not usable), "not stated" where someone would have
+# counted but the record never gave a number. The two mean different things and must look different.
+counted <- !is.na(headline$patients)
+h[, Patients := fifelse(counted, sprintf("%d / %d", full, patients), "\u2014")]
+h[, Samples  := fifelse(!counted, "\u2014",
+                 fifelse(is.na(samples), "not stated", format(samples, big.mark = ",")))]
+h <- h[, .(Label = label, Studies = studies, `Patients with all data / total` = Patients,
+           Samples = Samples)]
+tt(h, width = c(0.32, 0.14, 0.30, 0.24)) |>
+  style_tt(i = 0, bold = TRUE) |>
+  style_tt(j = 1, monospace = TRUE) |>
+  style_tt(fontsize = 0.9)
+```
+
+Patients and samples are counted only where a study could be used; a blank means nobody counted,
+and *not stated* means the record never gave a number.
+
+## The one lens-plus cohort: `PRJNA419420`
+
+Malignant pleural mesothelioma, registered 2017. **Open at ENA and SRA — no account, no
+application**: 0.35 TB of FASTQ across 81 runs, 54 exome runs (27 tumour, 27 matched normal) and 27
+RNA runs.
+
+```{r tbl-combos}
+#| tbl-cap: "Patients of `PRJNA419420` by data-type combination, computed from the ENA run table rather than taken from the paper."
+t <- copy(combos)
+setnames(t, c("Tumour DNA", "Normal DNA", "Tumour RNA", "Minimum Set", "Patients"))
+tt(t) |> style_tt(j = 1:5, align = "ccccr")
+```
+
+It also carries a **functional readout**: an IFN-γ ELISpot and FACS confirming a CD8+ T-cell response
+to a predicted neoantigen, published in the follow-up paper.
+
+### Three things a person has to decide
+
+- The specimen is short-term culture of effusion cells, not fluid directly.
+- It is mesothelioma, not metastatic carcinoma effusion, which is what our own MPE patients are.
+- It may overlap a controlled-access cohort from the same group (`EGAS00001005196`, 37 patients).
+
+## How thorough this was
+
+```{r tbl-axis}
+#| tbl-cap: "Coverage by axis. `seq_archives` was deliberately run by two agent CLIs on an identical prompt, so its two rows are one axis searched twice, not two axes."
+t <- by_axis[, .(Axis = topic, CLI = cli, Studies = studies,
+                 Usable = usable, `Gated Out` = gated_out)]
+tt(t) |> style_tt(j = 1:5, align = "llrrr")
+```
+
+```{r overlap-note}
+#| output: asis
+cat(sprintf(
+"**Two CLIs on one prompt found largely different things.** On the shared axis, only **%d studies**
+were reached by both \u2014 %d by one alone and %d by the other. Neither pass alone covered the axis,
+which is the strongest argument for running a prompt twice.\n\n",
+  overlap[cli == "both", studies],
+  overlap[cli == "claude only", studies],
+  overlap[cli == "codex only", studies]))
+```

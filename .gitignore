@@ -94,3 +94,8 @@ reports/**/.cache/
 reports/**/.quarto/
 reports/**/*_files/
 reports/**/*.typ
+
+# ...but a report's prepared tables ARE kept: they are what lets the report's numbers be checked
+# without rendering it, and they are small. This re-includes them past the data/ rule above.
+!reports/**/data/
+!reports/**/data/*.tsv
