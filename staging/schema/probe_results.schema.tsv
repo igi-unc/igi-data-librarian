@@ -1,0 +1,25 @@
+column	required	values	definition
+study_key	yes	free text	Ties the probe to the search's records and sample sets.
+accession	yes	free text	The study or run accession probed.
+sample	yes	free text	The one sample probed, as the source names it.
+source	yes	free text	Which source served it; a probe records this because preference order is evidence, not taste.
+date	yes	YYYY-MM-DD	When the probe ran.
+files_expected	yes	integer	Files the source said the sample has.
+files_fetched	yes	integer	Files actually retrieved.
+bytes	yes	integer	Total bytes retrieved.
+seconds	yes	number	Wall time for the transfers.
+throughput_mb_s	yes	number	Measured, per probe, so the source preference can be re-argued with numbers.
+checksum_status	yes	matched|computed-only|mismatch|absent|not-checked	`computed-only` is its own value: several repositories publish no checksum, and reporting that as matched would be false.
+content_check	yes	ok|challenge-page|wrong-magic|empty|not-checked	Whether the bytes are the kind of file they claim to be.
+claimed_layout	yes	paired|single|NA	What the record says.
+observed_layout	yes	paired|single|NA	What the data says. Where the two differ, the data decides and the disagreement is recorded.
+claimed_platform	yes	free text	From the record.
+claimed_selection	yes	free text	From the record; `PCR` means amplicon, not hybrid capture.
+read_len_mean	no	number	From the fetched reads, where the format could be read without conversion.
+read_len_min	no	number	
+read_len_max	no	number	
+conversion_required	yes	yes|no	Whether the delivered format needs a tool before the pipeline can read it. The probe reports this and does not convert.
+pipeline_verdict	yes	pipeline-ready|pipeline-gap|fetch-failed|unreachable|not-implemented	See README. Deliberately NOT the search's lens-* labels: "the data exists" and "we can run it" are different questions.
+blocking_reason	yes	free text or NA	For `pipeline-gap`, the capability that is missing, citing the capability matrix entry.
+tmp_deleted	yes	yes|no	Whether the working data was removed. A probe that leaves data behind has failed its contract.
+bytes_deleted	yes	integer	

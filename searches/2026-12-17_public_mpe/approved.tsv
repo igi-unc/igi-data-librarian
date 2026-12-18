@@ -1,0 +1,11 @@
+# Studies approved for a download probe. NOTHING is fetched for a study that is not listed here with
+# approved = yes: staging/probe.py refuses the row rather than interpreting it.
+#
+# approved   yes | no      a person's decision, not a search verdict
+# scope      patient       probe one patient; `study` is for a full fetch, later
+# source     blank to take the registry's preference order, or a source name to force one
+# patient_regex  how this study's sample aliases encode a patient; first capture group is the key.
+#                Without it the probe fetches one library and says so, rather than calling it a patient.
+# approved_by / approved_on   who decided and when
+study_key	accession	approved	scope	source	patient_regex	approved_by	approved_on	note
+Sneddon2018	PRJNA419420	yes	patient		^(MMCL_\d+)	NA	NA	lens-plus, open at ENA/SRA. Pending the decisions in open item 23: cultured effusion cells, mesothelioma rather than carcinoma, and single-end Ion Torrent reads the pipeline cannot currently run.

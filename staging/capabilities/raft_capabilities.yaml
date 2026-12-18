@@ -1,0 +1,62 @@
+# What the analysis workflow can actually handle.
+#
+# DERIVED, NOT ASSERTED. Rebuilt by staging/capabilities/refresh.py, which reads the workflow's own
+# code; `--check` fails if this file disagrees with the workflow as it stands now. Every entry
+# carries the file and process it was established from, so it can be re-verified rather than
+# believed.
+#
+# Checked against: workflow
+# Workflow revision: not a git checkout
+# Nextflow modules read: 130
+
+read_layout:
+  paired_end_short_read:
+    supported: true
+    established_by:
+      - modules/arcashla/arcashla.nf:arcashla_genotype
+      - modules/arriba/arriba.nf:arriba_star_map
+      - modules/bbmap/bbmap.nf:bbmap
+      - modules/bbmap/bbmap.nf:bbmap_samtools_sort
+      - modules/bowtie2/bowtie2.nf:bowtie2
+      - modules/bowtie2/bowtie2.nf:bowtie2_samtools_sort
+  single_end_short_read:
+    supported: false
+    # A single-end sample is detected and prepared, then emitted on a channel that nothing reads.
+    # The paired channel beside it is `optional: true`, so no process fails: the sample is dropped
+    # and the run reports success. This is worse than an unsupported input - it is a silent loss.
+    single_end_channel_declared:
+      - modules/utilities/utilities.nf:103
+    single_end_channel_consumed:
+      []
+    # Short-read processes that take one FASTQ. A non-empty list here does NOT mean single-end
+    # analysis works: HLA typing on one FASTQ is not a path from reads to variants.
+    short_read_processes_taking_one_fastq:
+      - modules/optitype/optitype.nf:optitype_razers3
+  long_read:
+    supported: true
+    # ASSUMPTION, not derived: which single-FASTQ processes count as long-read aligners is a
+    # judgement held in LONG_READ_ALIGNERS in refresh.py, because the modules do not say so
+    # themselves. Everything else on this page comes from the code.
+    established_by:
+      - modules/mapquik/mapquik.nf:mapquik
+      - modules/minimap2/minimap2.nf:minimap2
+      - modules/minimap2/minimap2.nf:minimap2_samtools_sort
+      - modules/mm2-fast/mm2-fast.nf:mm2_fast
+      - modules/mm2-fast/mm2-fast.nf:mm2_fast_samtools_sort
+      - modules/ngmlr/ngmlr.nf:ngmlr
+
+platform:
+  branching_present: false
+  # No platform-specific handling means Illumina conventions are assumed throughout: no
+  # variable-length read handling, no platform-specific trimming or calling.
+  mentions_found:
+    []
+
+library_selection:
+  # Not expressed anywhere in the workflow. Hybrid-capture assumptions (capture intervals, duplicate
+  # marking) are implicit; an amplicon/PCR library is neither detected nor handled differently.
+  amplicon_aware: false
+  established_by: absence - no selection or capture-kit branching found in any module
+
+# Probe verdicts use these. A dataset whose reads do not match a supported layout is `pipeline-gap`:
+# it was fetched and understood, and the workflow cannot run it as it stands.

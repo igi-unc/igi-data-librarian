@@ -35,3 +35,15 @@ KNOWN_HOLDINGS_FILE=
 # in which case the report falls back to a plain theme.
 REPORT_IMAGE=/path/to/pirlyplots-uwot-stats-0.1.0.img
 PLOT_STYLE_DIR=
+
+# --- staging / downloads (staging/) ------------------------------------------------------------
+# Where a probe or fetch writes data while it works. Data is deleted when the probe finishes, but
+# while it exists it may be controlled-access material, so the RECOMMENDED setting is a path
+# OUTSIDE this repository: a public repository is the wrong place for it even for a few minutes.
+# Left empty, the default is a sibling of the repository: ../tmp_<search_key>
+STAGING_TMP_ROOT=
+
+# A local checkout of the analysis workflow, read by staging/capabilities/refresh.py to re-derive
+# what the pipeline can actually handle. Not required to run a probe; required to refresh the
+# capability matrix. Nothing is written to it.
+WORKFLOW_CHECKOUT=

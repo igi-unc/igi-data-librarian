@@ -1,0 +1,128 @@
+# staging/ — fetching data, and testing whether it can be used
+
+`search/` finds datasets. `staging/` answers the next question: can we actually get one, and can the
+pipeline run it? Those are two questions and they are kept apart, because a dataset can be perfectly
+obtainable and still unusable — which is exactly what the first probe found.
+
+## The shape
+
+```
+staging/
+├── sources/           one module per place data lives; all answer the same three questions
+│   ├── base.py        the Source contract, the shared fetch, and every verification
+│   ├── registry.py    which source serves an accession, and the preference order with its evidence
+│   ├── ena.py         ENA/EBI: FASTQ over anonymous HTTPS
+│   └── sra_aws.py     NCBI SRA mirror on AWS: the .sra object, fast
+├── capabilities/
+│   ├── raft_capabilities.yaml   what the pipeline can actually handle — DERIVED from its code
+│   └── refresh.py               re-derives it; --check fails on drift
+└── schema/
+    └── probe_results.schema.tsv one row per probe, in one shape whatever the source
+```
+
+The approval gate lives with the search it belongs to: `searches/<search>/approved.tsv`.
+
+## How a probe is meant to run
+
+1. Read `approved.tsv`. **A study not listed with `approved = yes` is refused, not interpreted.**
+2. Pick one sample, preferring one with the full minimum set, and take **all** of its runs — a
+   sample can hold several, and one project met eight runs per sample that had to be merged.
+3. Choose a source by the registry's order; record which, and the throughput seen.
+4. Fetch into the working root, verifying size, checksum and content as it goes.
+5. Read the data itself — layout, read lengths — and compare with what the record claimed.
+6. Check against `raft_capabilities.yaml`.
+7. Write the result row and a short report.
+8. **Delete the working data, recording the bytes removed.** A probe that leaves data behind has
+   failed its contract, whatever else it found.
+
+### Where the working data goes
+
+`STAGING_TMP_ROOT` in `search/config.sh`; by default a sibling of the repository,
+`../tmp_<search_key>`. **Outside the repository is the right answer**: this repository is public,
+and controlled-access reads do not belong inside it even for the minutes a probe takes. A gitignored
+directory in the tree is one `git add -f` away from a disclosure that cannot be undone.
+
+## Verdicts
+
+Probe verdicts are their own small vocabulary and deliberately **not** the search's `lens-*` labels:
+
+| verdict | meaning |
+|---|---|
+| `pipeline-ready` | fetched, understood, and the workflow can run it |
+| `pipeline-gap` | fetched and understood; the workflow cannot run it as it stands |
+| `fetch-failed` | the data exists and could not be retrieved |
+| `unreachable` | no implemented source serves it |
+| `not-implemented` | the resource is known but its source is declared, not written |
+
+## What the sources must each report
+
+Every source answers the same three questions — `resolve()`, `fetch()`, `capabilities()` — and
+returns one `FetchResult` shape. A source needing credentials reports `unavailable` with the access
+route named rather than throwing, reusing the words a search already uses for tier 1 (`open`,
+`registered`, `controlled`, `unavailable`).
+
+### Verification that happens on every fetch
+
+Each of these is here because something went wrong without it, in this lab's own download work:
+
+* **`.part` then rename** — an interrupted run never leaves a short file that looks complete.
+* **Resume and retry** — EBI's host closes connections mid-stream; one failed attempt is not
+  evidence of absence.
+* **Skip if present and verified** — re-probing a study must not re-download it.
+* **Refuse to write through a symlink** — a link here would write into whatever it points at.
+* **Size and md5 against the record, failing on mismatch** — a changed size can mean the deposit was
+  replaced or withdrawn.
+* **`computed-only` as a distinct checksum state** — GEO and others publish no checksums, and
+  reporting a computed hash as "matched" would be a lie.
+* **Challenge-page detection** — anti-bot pages are served with HTTP 200 and look like success until
+  something tries to read them.
+* **Magic-byte checks** — "we got a file" is not "we got the right kind of file".
+
+A transport failure is reported as a transport failure. A 404 or 405 on one route is not proof that
+a service is unusable, and has been misread as such before.
+
+## Source preference, and why
+
+Measured 2026-12-18, same run, 100 MB range, **from a compute node**:
+
+| source | throughput | delivers | notes |
+|---|---|---|---|
+| `sra_aws` | 21.0 MB/s | `.sra` | every read of a run; needs conversion before the pipeline reads it |
+| `ena` | 1.2 MB/s | FASTQ | direct, but **omits the index and barcode reads of 10x runs** |
+
+A complete 5.3 GB object came down from AWS in 340 s. Over a few hundred GB that is the difference
+between half a day and a week.
+
+**Run downloads from compute nodes, not the login node.** The same range request closed mid-stream
+twice on the login node and completed cleanly on a compute node. Throughput was similar, so this is
+about reliability, not speed — and it matches an existing lab note that at least one other host
+rate-limits the login node specifically.
+
+**ENA can serve fewer reads than a run contains.** For 10x runs it offers only the cDNA read. The
+ENA source compares the files offered against the layout the record claims and says so, rather than
+quietly returning a short list. Where all reads are needed, the SRA route carries them.
+
+## Conversion
+
+The probe does **not** convert `.sra` to FASTQ. It reports that conversion is required and names the
+tool. Conversion is slow, needs several times the archive's size in temporary space, and is a
+decision about pipeline inputs rather than about whether data can be obtained.
+
+Worth knowing when conversion is implemented: a bare sra-tools installation refuses to run with
+"This sra toolkit installation has not been configured", and `vdb-config --interactive` is a
+terminal UI. Running sra-tools from a pinned container image avoids this entirely — the default is
+already set there — and that is what an earlier project in this lab did. Outside a container, a
+minimal settings file does the same job.
+
+## Status
+
+Implemented and tested: the `Source` contract and its verification (all seven paths, including
+md5 mismatch, size mismatch, challenge pages and idempotent re-fetch), `ena`, `sra_aws`, the
+registry, the capability matrix and its drift check, the approval gate and the results schema.
+
+Not yet written: `probe.py`, `fetch.py` and `request.py` — the orchestration that reads
+`approved.tsv`, runs the eight steps above, and holds a resumable per-file ledger so one probe and a
+whole-study fetch are the same machinery at different scopes.
+
+Declared but not implemented, so a probe says `not-implemented` rather than `unreachable`: EGA,
+dbGaP, GEO, PRIDE, Synapse.
