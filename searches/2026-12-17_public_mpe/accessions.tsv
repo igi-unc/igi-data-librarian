@@ -1,0 +1,183 @@
+accession	repository	verdicts	n_observations	seen_by	url
+GSE131907	GEO	lens-minus	2	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE131907
+EGAS00001003681	EGA	duplicate	1	NA	https://ega-archive.org/studies/EGAS00001003681
+EGAD00001005054	EGA	duplicate;lens-minus	2	NA	https://ega-archive.org/studies/EGAS00001003681
+PRJNA545296	BioProject	duplicate	1	NA	https://www.ncbi.nlm.nih.gov/bioproject/PRJNA545296
+EGAS00001003680	EGA	tier0-fail	2	NA	https://ega-archive.org/studies/EGAS00001003680
+GSE240953	GEO	lens-minus	2	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE240953
+GSE240951	GEO	duplicate	2	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE240951
+GSE240952	GEO	duplicate	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE240952
+GSE208532	GEO	lens-minus;derived	2	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE208532
+GSE185058	GEO	lens-minus	2	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE185058
+PRJNA767546	BioProject	duplicate	1	NA	https://www.ncbi.nlm.nih.gov/bioproject/PRJNA767546
+HRA000153	GSA (NGDC)	duplicate	1	NA	https://ngdc.cncb.ac.cn/gsa-human/
+GSE220822	GEO	lens-minus	2	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE220822
+PRJNA1170877	BioProject	lens-minus	1	NA	https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1170877
+PRJNA970083	BioProject	lens-minus	1	NA	https://www.ncbi.nlm.nih.gov/bioproject/PRJNA970083
+PRJNA668853	BioProject	lens-minus	1	NA	https://www.ncbi.nlm.nih.gov/bioproject/PRJNA668853
+PRJCA002597	BioProject (NGDC)	lens-minus	1	NA	https://ngdc.cncb.ac.cn/bioproject/browse/PRJCA002597
+PRJNA419420	SRA/BioProject	lens-minus;lens-plus	3	NA	https://www.ncbi.nlm.nih.gov/bioproject/PRJNA419420
+GSE327166	GEO	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE327166
+GSE327167	GEO	duplicate	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE327167
+GSE327347	GEO	tier0-fail	2	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE327347
+phs004285	dbGaP	duplicate;tier0-fail	2	NA	https://www.ncbi.nlm.nih.gov/gap/
+GSE25748	GEO	lens-minus	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE25748
+GSE17310	GEO	not-patient-data	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE17310
+E-GEOD-17310	ArrayExpress	duplicate	1	NA	https://www.omicsdi.org/dataset/biostudies-arrayexpress/E-GEOD-17310
+GSE122427	GEO	lens-minus	2	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE122427
+GSE171540	GEO	lens-minus	2	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE171540
+GSE172150	GEO	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE172150
+GSE146943	GEO	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE146943
+GSE58190	GEO	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE58190
+GSE190597	GEO	tier0-fail	2	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE190597
+GSE184869	GEO	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE184869
+GSE235931	GEO	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE235931
+GSE29354	GEO	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE29354
+EGAS00001000828	EGA	duplicate	1	NA	https://ega-archive.org/
+PRJNA523380	SRA/BioProject	duplicate	1	NA	https://www.ncbi.nlm.nih.gov/bioproject/PRJNA523380
+GSE12345	GEO	tier0-fail	2	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE12345
+GSE182153	GEO	tier0-unknown	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE182153
+GSE33145	GEO	not-patient-data	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE33145
+GSE2149	GEO	lens-minus	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE2149
+GSE33872	GEO	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE33872
+E-GEOD-33872	ArrayExpress	duplicate	1	NA	https://www.omicsdi.org/dataset/biostudies-arrayexpress/E-GEOD-33872
+GSE118385	GEO	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE118385
+GSE242951	GEO	not-patient-data;tier0-fail	2	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE242951
+GSE262288	GEO	lens-minus	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE262288
+GSE188249	GEO	tier0-fail;tier0-unknown	2	NA;specimen_evidence: verified -> unknown	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE188249
+E-MTAB-8530	ArrayExpress	lens-minus	2	NA	https://www.omicsdi.org/dataset/biostudies-arrayexpress/E-MTAB-8530
+E-MEXP-3025	ArrayExpress	not-patient-data	1	NA	https://www.omicsdi.org/dataset/biostudies-arrayexpress/E-MEXP-3025
+E-MTAB-2706	ArrayExpress	tier0-unknown	1	NA	https://www.ebi.ac.uk/biostudies/arrayexpress/studies/E-MTAB-2706
+E-MTAB-5465	ArrayExpress	not-patient-data	1	NA	https://www.ebi.ac.uk/biostudies/arrayexpress/
+E-MTAB-12021	ArrayExpress	not-patient-data	1	NA	https://www.omicsdi.org/dataset/biostudies-arrayexpress/E-MTAB-12021
+EGAS00001002343	EGA	lens-minus	2	NA	https://ega-archive.org/studies/EGAS00001002343
+EGAS00001005196	EGA	tier0-fail;duplicate	2	NA	https://ega-archive.org/studies/EGAS00001005196
+EGAD50000001342	EGA	tier0-fail	1	NA	https://ega-archive.org/datasets/EGAD50000001342
+EGAS00001004812	EGA	tier0-fail	2	NA	https://ega-archive.org/studies/EGAS00001004812
+EGAS00001001563	EGA	tier0-unknown;tier0-fail	3	NA	https://ega-archive.org/studies/EGAS00001001563
+EGAS50000001478	EGA	tier0-unknown	1	NA	https://ega-archive.org/studies/EGAS50000001478
+EGAS00001005352	EGA	tier0-unknown	1	NA	https://ega-archive.org/studies/EGAS00001005352
+EGAS00001005426	EGA	tier0-unknown	1	NA	https://ega-archive.org/studies/EGAS00001005426
+EGAS00001007783	EGA	tier0-unknown	1	NA	https://ega-archive.org/studies/EGAS00001007783
+EGAS00001002743	EGA	tier0-unknown	1	NA	https://ega-archive.org/studies/EGAS00001002743
+EGAD00001008364	EGA	duplicate	1	NA	https://ega-archive.org/datasets/EGAD00001008364
+EGAS50000001302	EGA	duplicate	1	NA	https://ega-archive.org/studies/EGAS50000001302
+EGAS50000001303	EGA	lens-minus	1	NA	https://ega-archive.org/studies/EGAS50000001303
+PRJNA865295	SRA/BioProject	lens-minus	1	NA	https://www.ncbi.nlm.nih.gov/bioproject/PRJNA865295
+PRJNA1357382	SRA/BioProject	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/bioproject/
+PRJNA278883	SRA/BioProject	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/bioproject/PRJNA278883
+PRJNA1140267	SRA/BioProject	tier0-unknown	1	NA	https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1140267
+PRJCA033682	BioProject (NGDC)	tier0-fail	1	NA	https://ngdc.cncb.ac.cn/bioproject/browse/PRJCA033682
+PRJCA001620	BioProject (NGDC)	tier0-fail	1	NA	https://ngdc.cncb.ac.cn/bioproject/browse/PRJCA001620
+PRJNA949402	SRA/BioProject	tier0-unknown	1	NA	https://www.ncbi.nlm.nih.gov/bioproject/PRJNA949402
+PRJNA702767	SRA/BioProject	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/bioproject/PRJNA702767
+HRA002198	GSA (NGDC)	lens-minus	1	NA	https://pmc.ncbi.nlm.nih.gov/articles/PMC9133843
+GSE130716	GEO	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE130716
+GSE292405	GEO	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE292405
+GSE245575	GEO	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE245575
+GSE223779	GEO	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE223779
+GSE220281	GEO	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE220281
+GSE223395	GEO	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE223395
+GSE180194	GEO	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE180194
+GSE180183	GEO	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE180183
+GSE173634	GEO	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE173634
+GSE179783	GEO	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE179783
+GSE164487	GEO	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE164487
+GSE172455	GEO	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE172455
+GSE136345	GEO	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE136345
+GSE135947	GEO	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE135947
+GSE319996	GEO	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE319996
+GSE167117	GEO	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE167117
+GSE131949	GEO	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE131949
+GSE193917	GEO	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE193917
+GSE181374	GEO	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE181374
+GSE342167	GEO	lens-minus	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE342167
+GSE311999	GEO	derived	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE311999
+GSE287799	GEO	lens-minus	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE287799
+GSE287798	GEO	duplicate	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE287798
+GSE233203	GEO	lens-minus	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE233203
+GSE241474	GEO	lens-minus	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE241474
+GSE241477	GEO	duplicate	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE241477
+GSE180198	GEO	tier0-unknown	1	specimen_evidence: verified -> unknown	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE180198
+GSE180196	GEO	tier0-unknown	1	specimen_evidence: verified -> unknown	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE180196
+GSE180187	GEO	tier0-unknown	1	specimen_evidence: verified -> unknown	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE180187
+GSE234209	GEO	tier0-unknown	1	specimen_evidence: verified -> unknown	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE234209
+GSE303064	GEO	tier0-unknown	1	specimen_evidence: verified -> unknown	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE303064
+GSE221512	GEO	tier0-unknown	1	specimen_evidence: verified -> unknown	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE221512
+GSE243915	GEO	tier0-unknown	1	specimen_evidence: verified -> unknown	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE243915
+GSE243914	GEO	tier0-unknown	1	specimen_evidence: verified -> unknown	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE243914
+GSE186825	GEO	tier0-unknown	1	specimen_evidence: verified -> unknown	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE186825
+GSE179879	GEO	tier0-unknown	1	specimen_evidence: verified -> unknown	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE179879
+GSE199190	GEO	tier0-unknown	1	specimen_evidence: verified -> unknown	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE199190
+GSE165611	GEO	tier0-unknown	1	specimen_evidence: verified -> unknown	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE165611
+GSE158722	GEO	tier0-unknown	1	specimen_evidence: verified -> unknown	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE158722
+GSE134118	GEO	tier0-unknown	1	specimen_evidence: verified -> unknown	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE134118
+E-MTAB-4948	ArrayExpress	lens-minus	1	NA	https://www.ebi.ac.uk/biostudies/arrayexpress/studies/E-MTAB-4948
+E-MTAB-8767	ArrayExpress	lens-minus	1	NA	https://www.ebi.ac.uk/biostudies/arrayexpress/studies/E-MTAB-8767
+phs002207.v2.p1	dbGaP	tier0-fail	2	NA	https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs002207.v2.p1
+phs004285.v1.p1	dbGaP	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004285.v1.p1
+phs004859.v1.p1	dbGaP	lens-minus	1	NA	https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs004859.v1.p1
+phs000543.v1.p1	dbGaP	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000543.v1.p1
+phs003363.v1.p1	dbGaP	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs003363.v1.p1
+phs001709.v2.p2	dbGaP	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs001709.v2.p2
+phs000488.v2.p1	dbGaP	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000488.v2.p1
+phs000452.v5.p2	dbGaP	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000452.v5.p2
+phs000468.v23.p8	dbGaP	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/projects/gap/cgi-bin/study.cgi?study_id=phs000468.v23.p8
+phs004739.v1.p1	dbGaP	unreadable	1	NA	https://dbgap.ncbi.nlm.nih.gov/study/phs004739.v1.p1/#study
+EGAS00001002343 / EGAD00001003273	EGA	lens-minus	1	NA	https://ega-archive.org/studies/EGAS00001002343
+EGAS00001002299 / EGAD00001003222	EGA	tier0-unknown	1	NA	https://ega-archive.org/studies/EGAS00001002299
+EGAS00001005196 / EGAD00001008447	EGA	tier0-fail	1	NA	https://ega-archive.org/studies/EGAS00001005196
+EGAS50000000689 / EGAD50000001706	EGA	tier0-fail	1	NA	https://ega-archive.org/studies/EGAS50000000689
+EGAD00001008703	EGA	lens-minus	1	NA	https://ega-archive.org/datasets/EGAD00001008703
+EGAD00001007934	EGA	tier0-fail	1	NA	not opened directly at EGA; found via OmicsDI mirror snippet
+hum0536	JGA/NBDC	tier0-fail	1	NA	https://humandbs.dbcls.jp/en/research/hum0536/v1
+hum0053 (JGAD000062, JGAD000256)	JGA/NBDC	tier0-fail	1	NA	https://humandbs.dbcls.jp/en/research/hum0053/v2
+hum0085 (JGAD000116)	JGA/NBDC	tier0-fail	1	NA	https://humandbs.dbcls.jp/en/research/hum0085
+JGAD000037	JGA/DDBJ	tier0-fail	1	NA	https://humandbs.dbcls.jp/en/dataset/JGAD000037
+hum0357 (JGAD000678, JGAD000738, JGAD000739)	JGA/NBDC	not-patient-data	1	NA	https://humandbs.dbcls.jp/en/research/hum0357
+hum0201	JGA/NBDC	not-patient-data	1	NA	https://humandbs.dbcls.jp/en/research/hum0201
+JGAS000641	JGA/DDBJ	not-patient-data	1	NA	https://ddbj.nig.ac.jp/search/entry/jga-study/JGAS000641
+HTA8 (Chan et al 2021 SCLC atlas; raw data via dbGaP phs002371)	HTAN	lens-minus	1	NA	https://data.humantumoratlas.org/center/hta8
+HTA3	HTAN	tier0-fail	1	NA	https://data.humantumoratlas.org/center/hta3
+HTAPP TP53-LUAD atlas	HTAN	tier0-fail	1	NA	https://www.nature.com/articles/s43018-025-01053-7
+HTA5	HTAN	tier0-fail	1	NA	https://data.humantumoratlas.org/center/hta5
+syn35754718	Synapse	tier0-fail	1	NA	https://www.synapse.org/Synapse:syn35754718
+syn200818	Synapse	tier0-fail	1	NA	https://www.synapse.org/Synapse:syn200818
+syn235945	Synapse	tier0-fail	1	NA	https://www.synapse.org/Synapse:syn235945
+syn355517	Synapse	tier0-fail	1	NA	https://www.synapse.org/Synapse:syn355517
+syn181903	Synapse	tier0-fail	1	NA	https://www.synapse.org/Synapse:syn181903
+syn6086886; syn7248584; syn18825103	Synapse	tier0-fail	1	NA	https://www.synapse.org/Synapse:syn6086886
+collection 7dd599c5-d25d-40c0-b1a6-8789791ca808	CELLxGENE	lens-minus	1	NA	https://cellxgene.cziscience.com/collections/7dd599c5-d25d-40c0-b1a6-8789791ca808
+collection 38833785-fac5-48fd-944a-0f62a4c23ed1	CELLxGENE	tier0-fail	1	NA	https://cellxgene.cziscience.com/collections/38833785-fac5-48fd-944a-0f62a4c23ed1
+collection 62e8f058-9c37-48bc-9200-e767f318a8ec	CELLxGENE	lens-minus	1	NA	https://cellxgene.cziscience.com/collections/62e8f058-9c37-48bc-9200-e767f318a8ec
+collection 962df42d-9675-4d05-bc75-597ec7bf4afb	CELLxGENE	lens-minus	1	NA	https://cellxgene.cziscience.com/collections/962df42d-9675-4d05-bc75-597ec7bf4afb
+collection edb893ee-4066-4128-9aec-5eb2b03f8287	CELLxGENE	derived	1	NA	https://cellxgene.cziscience.com/collections/edb893ee-4066-4128-9aec-5eb2b03f8287
+none (DOI 10.64898/2026.01.27.701856)	journal (bioRxiv preprint)	tier0-unknown	1	NA	https://www.biorxiv.org/content/10.64898/2026.01.27.701856v1
+PMID:39548571 / PMC11566167	journal	tier0-fail	1	NA	https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11566167/fullTextXML
+PMID:35428753 / PMC9012760	journal	tier0-fail	1	NA	https://www.nature.com/articles/s41598-022-10318-5
+PMID:38952674 / PMC11216099	journal	data-inaccessible	1	NA	https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11216099/fullTextXML
+PMID:40312397 / PMC12044882	journal	tier0-fail	1	NA	https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12044882/fullTextXML
+PMID:36339256 / PMC9626676	journal	lens-minus	1	NA	https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9626676/fullTextXML
+PMID:38731247 / PMC11084603	journal	data-inaccessible	1	NA	https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11084603/fullTextXML
+PMID:34193879 / PMC8245657	journal	data-inaccessible	1	NA	https://www.nature.com/articles/s41598-021-91358-1
+PMID:40723246 / PMC12293284	journal	data-inaccessible	1	NA	https://www.mdpi.com/2072-6694/17/14/2363
+PMID:42006152 / PMC13084142	journal	data-inaccessible	1	NA	https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13084142/fullTextXML
+GSE185058 / PRJNA767546 / SRP339422	GEO/SRA	lens-minus	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE185058
+GSE208532 / PRJNA860297	GEO	lens-minus	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE208532
+GSE58135	GEO	tier0-fail	1	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE58135
+bioRxiv 10.64898/2026.01.27.701856	preprint	data-inaccessible	1	NA	https://www.biorxiv.org/content/10.64898/2026.01.27.701856v1.full
+PMID:42726782 / PMC13659691	journal	data-inaccessible	1	NA	https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:42726782
+PMID:31534501 / PMC6735385	journal	data-inaccessible	1	NA	http://www.thno.org/v09p5532.htm
+PMID:29997924 / PMC6006135	journal	data-inaccessible	1	NA	https://jtd.amegroups.org/article/view/20945/html
+GSE131907 / EGAD00001005054	GEO/EGA	lens-minus	1	NA	https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7210975/fullTextXML
+PMID:42145151	journal	data-inaccessible	1	NA	https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:42145151
+PMID:42036897	journal	data-inaccessible	1	NA	https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:42036897
+PMID:43069689	journal	tier0-fail	1	NA	https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:43069689
+PMID:41230445	journal	tier0-fail	1	NA	https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:41230445
+PMID:42792888	journal	tier0-fail	1	NA	https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:42792888
+PMID:41611845	journal	tier0-fail	1	NA	https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:41611845
+PMID:43101145	journal	tier0-fail	1	NA	https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:43101145
+PMID:42373929	journal	tier0-fail	1	NA	https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:42373929
+TCGA-MESO	GDC/TCGA	tier0-fail	1	NA	https://api.gdc.cancer.gov/v0/cases (project TCGA-MESO, facet samples.sample_type)
+GSE51024	GEO	tier0-fail	1	NA	https://www.omicsdi.org/dataset/geo/GSE51024
+GSE2549	GEO	tier0-fail	1	NA	https://www.omicsdi.org/dataset/geo/GSE2549

@@ -1,0 +1,9 @@
+accession	repository	verdicts	n_observations	seen_by	url
+EGAD00001005054	EGA	duplicate;lens-minus	2	NA	https://ega-archive.org/studies/EGAS00001003681
+GSE208532	GEO	lens-minus;derived	2	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE208532
+PRJNA419420	SRA/BioProject	lens-minus;lens-plus	3	NA	https://www.ncbi.nlm.nih.gov/bioproject/PRJNA419420
+phs004285	dbGaP	duplicate;tier0-fail	2	NA	https://www.ncbi.nlm.nih.gov/gap/
+GSE242951	GEO	not-patient-data;tier0-fail	2	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE242951
+GSE188249	GEO	tier0-fail;tier0-unknown	2	NA;specimen_evidence: verified -> unknown	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE188249
+EGAS00001005196	EGA	tier0-fail;duplicate	2	NA	https://ega-archive.org/studies/EGAS00001005196
+EGAS00001001563	EGA	tier0-unknown;tier0-fail	3	NA	https://ega-archive.org/studies/EGAS00001001563
