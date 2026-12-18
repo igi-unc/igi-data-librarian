@@ -227,6 +227,12 @@ def main() -> int:
         print(f"- {row.get('study_key')} ({row.get('accession')})")
         results.append(probe_study(row, search_name, caps, a.keep, a.dry_run))
 
+    if a.dry_run:
+        # A dry run must not leave a results file behind: a table of "dry-run" rows beside real
+        # ones would be read as results by anyone who did not watch it being made.
+        print("\ndry run: nothing fetched, no results file written")
+        return 0
+
     out = search_dir / "probe_results.tsv"
     with out.open("w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=RESULT_COLUMNS, delimiter="\t", extrasaction="ignore")
