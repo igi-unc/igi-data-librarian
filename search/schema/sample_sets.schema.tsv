@@ -1,0 +1,40 @@
+column	required_for	values	definition
+set	all	free text	Name used for this patient group.
+verdict	all	lens-plus|lens-only|lens-minus|derived	This set's own verdict, which may differ from its record's.
+parent_set	all	free text or `NA`	The set this one was split from, where one study yielded several.
+study_key	all	free text	Ties the row to records.tsv.
+source_accessions	all	semicolon-separated	Every accession contributing to this set.
+urls	all	semicolon-separated	The pages read.
+cancer_type	all	free text	In the paper's or record's own words.
+cancer_type_evidence	all	free text	Quoted evidence, or verified|inferred|unknown. Tracked separately because catalogues get tumour type wrong.
+specimen_type	all but derived	free text	Tumour tissue, pleural fluid, blood, marrow, organoid, cell line.
+specimen_evidence	all	free text	The sentence or field read, with its marking.
+patients	all	integer or free text	Distinct people. Controls and pooled references excluded, with the exclusion stated in open_questions.
+patient_ids	all but derived	free text or `NA`	Identifiers as published.
+samples	all but derived	integer or free text	Distinct specimens. Never collapsed with patients or libraries.
+libraries	lens-plus, lens-only	integer or `NA`	Sequencing libraries or assay runs.
+timepoints	lens-plus	free text	Single, or how many and over what span.
+data_types	all	semicolon-separated	Role + assay + platform, e.g. `tumour DNA / WES / Illumina`.
+types_per_patient	all but derived	integer or range	How many distinct types the same patient carries.
+per_patient_matrix	lens-plus	filename or `inferred: <reason>`	The patient x data-type table, as a file beside this one.
+platforms	all but derived	free text	Sequencer, mass spectrometer or assay platform.
+lens_minimum_set	all but derived	yes|no|partial	Tumour DNA + matched normal DNA + tumour RNA, judged per patient.
+files_in_record	all but derived	`all` or free text	Agreement between what the paper claims and what the repository lists. The record decides.
+data_access	all	open|registered|controlled|unavailable|not-checked	Tier 1. `not-checked` where the set comes from a record whose tier 1 was never reached.
+access_route	registered, controlled	free text or `NA`	The body, committee or contact route the page states.
+has_mass_spec	lens-plus, lens-minus	free text	With the format deposited, or `no`.
+has_functional_assay	lens-plus, lens-minus	free text	Which assay, and whether per-item results are deposited.
+has_single_cell	lens-plus, lens-minus	free text	Gene expression, V(D)J, or both.
+has_vdj	lens-plus, lens-minus	free text	TCR, BCR, or both; bulk or single-cell.
+has_long_read	lens-plus, lens-minus	free text	ONT, PacBio, or both; DNA or RNA.
+raw_or_processed	all	free text	Reads, aligned files, matrices, or results tables.
+derived_from	derived	free text or `NA`	Where the raw data is, if anywhere.
+missing_for_minimum_set	lens-minus	free text	Exactly which of the three types is absent. The reason, stated as data.
+evidence_level	all	verified|inferred|unknown	For the row as a whole.
+consent_licence_stated	all	free text	What the record states about consent, licence or data-use terms. `not stated` is valid. Not a judgement.
+size_stated	lens-plus, lens-only	free text	Size as the record states it.
+staging_priority	lens-plus, lens-only	P1|P2|P3|P4 with basis	P1 lens-plus and open; P2 lens-plus gated, or lens-only and open; P3 lens-only and gated; P4 lens-minus.
+already_known	all	yes|no	
+open_questions	all	free text	What a person must resolve before the row can be relied on.
+_source	merge	free text	Added by merge.sh.
+_regraded	merge	free text or `NA`	Added by merge.sh: the column re-graded for this row and the change made. Not written by agents.

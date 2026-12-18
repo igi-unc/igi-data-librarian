@@ -77,3 +77,20 @@ tmp.txt
 
 # Local AI-tool configuration
 .claude/*.local.json
+
+# Site configuration for the search tooling: machine-specific paths, not secrets
+search/config.sh
+
+# Agent run artefacts that are not part of the record: scheduler logs, CLI transcripts,
+# fetched metadata dumps, and the per-agent prompt (regenerate it from the template instead)
+searches/**/slurm_*.out
+searches/**/slurm_*.error
+searches/**/RESPONSE.md.log
+searches/**/RESPONSE.md.done
+searches/**/metadata/
+
+# Report render artefacts: the PDF and its data tables are kept, the intermediates are not
+reports/**/.cache/
+reports/**/.quarto/
+reports/**/*_files/
+reports/**/*.typ

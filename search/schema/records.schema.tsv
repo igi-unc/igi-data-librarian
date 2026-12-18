@@ -1,0 +1,14 @@
+column	required	values	definition
+repository	yes	free text	Where the record lives: GEO, SRA, BioProject, ArrayExpress, dbGaP, EGA, JGA, HTAN, Synapse, CELLxGENE, Zenodo, PRIDE, journal, conference abstract.
+accession	yes	free text or `none`	The identifier. `none` where the source has no accession; such rows are excluded from accessions.tsv.
+url	yes	URL	The page actually opened. Not a search-result link.
+date_read	yes	YYYY-MM-DD	When the page was read.
+study_key	yes	free text	Short key for the study (e.g. Smith2021), so rows about one study across repositories tie together.
+verdict	yes	tier0-fail|tier0-unknown|unreadable|duplicate|data-inaccessible|not-patient-data|derived|lens-plus|lens-only|lens-minus	See verdicts.md. Exactly one per row, applied in precedence order.
+reason	yes	free text	One line stating the evidence. For tier0-fail, the sentence or field value that failed it.
+specimen_evidence	yes	verified|inferred|unknown	verified = read from a sample record, metadata table or methods section; inferred = reasoned from a name; unknown = opened and still undetermined. A row whose verdict is tier0-unknown cannot be `verified`.
+data_access	yes	open|registered|controlled|unavailable|not-checked	Tier 1, read from the accession page itself. `not-checked` only where tier 0 ended the row.
+already_known	yes	yes|no	Whether the commissioning group already held or had assessed it.
+blocked_by	yes	free text or `NA`	What prevented assessment, for unreadable rows.
+_source	merge	free text	Added by merge.sh: the agent folder the row came from. Not written by agents.
+_regraded	merge	free text or `NA`	Added by merge.sh: the column re-graded for this row and the change made. Not written by agents.

@@ -1,0 +1,11 @@
+column	required	values	definition
+root	yes	free text	Which enumerated root of the search's scope this folder belongs to. Scope is a list; a folder outside it has no row.
+folder	yes	free text	The folder's own name.
+path	yes	free text	Its path, as seen. Paths move, which is why date_seen is required.
+date_seen	yes	YYYY-MM-DD	When the folder was opened. The only place a date is recorded.
+verdict	yes	lens-plus|lens-only|lens-minus|derived|not-patient-data|empty|unreadable|deferred	See verdicts.md. `tier0-fail` and `tier0-unknown` do not apply on-disk, where the gate is the enumerated scope; `empty` and `deferred` replace them.
+reason	yes	free text	One line stating the evidence, with its marking.
+size	for content verdicts	free text or `NA`	Apparent size, noting where a path follows symlinks so totals are not double-counted.
+catalogue_agrees	yes	yes|no|not-listed|no-catalogue	Whether an existing catalogue agrees with what was found. A catalogue is a hint about where to look, never evidence; disagreements are resolved by the filesystem and recorded.
+blocked_by	yes	free text or `NA`	What prevented assessment, for `unreadable` and `deferred`.
+_source	merge	free text	Added at merge: which searcher wrote the row.
