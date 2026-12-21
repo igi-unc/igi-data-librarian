@@ -28,6 +28,7 @@ ACC = re.compile(r"^E-[A-Z]{4}-\d+$", re.I)
 
 
 class ArrayExpressSource(Source):
+    enumerates = True
     name = "arrayexpress"
 
     def __init__(self):
@@ -90,3 +91,6 @@ class ArrayExpressSource(Source):
     def samples(self, accession: str) -> list[dict]:
         ena_acc = self.ena_accession(accession)
         return self._ena.samples(ena_acc) if ena_acc else []
+
+    def enumerate_patients(self, accession: str, patient_regex: str | None = None) -> list[dict]:
+        return self.patients(accession, patient_regex)

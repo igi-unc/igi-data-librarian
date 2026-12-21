@@ -35,7 +35,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from staging import request as req
 from staging.inspect_data import Observation, assess, load_capabilities
-from staging.sources.registry import by_name, for_accession
+from staging.sources.registry import enumerator_for, for_accession
 
 REPO = Path(__file__).resolve().parents[1]
 DEFAULT_SOURCE = "sra_aws"
@@ -43,10 +43,13 @@ DEFAULT_SOURCE = "sra_aws"
 
 def plan_study(accession: str, patient_regex: str | None, source_name: str):
     """Every run of every patient, with what the record claims and what it will cost."""
-    ena = by_name("ena")
-    if not ena.handles(accession):
-        raise SystemExit(f"{accession}: no enumerator can list this study's samples.")
-    patients = ena.patients(accession, patient_regex)
+    src = enumerator_for(accession)
+    if src is None:
+        raise SystemExit(
+            f"{accession}: no source can enumerate this study's samples. "
+            "A source may be able to fetch a known accession and still not be able to list a "
+            "study's contents; both are needed before a fetch can be planned.")
+    patients = src.enumerate_patients(accession, patient_regex)
     runs = [r for p in patients for r in p["runs"]]
     claimed = {
         "layout": next((l.lower() for p in patients for l in p["layout"]), "NA"),

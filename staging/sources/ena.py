@@ -34,6 +34,7 @@ ACC = re.compile(r"^(PRJ[EDN][A-Z]\d+|[SED]RR\d+|[SED]RS\d+|[SED]RP\d+|[SED]RX\d
 
 
 class EnaSource(Source):
+    enumerates = True
     name = "ena"
 
     def capabilities(self) -> SourceCapabilities:
@@ -161,3 +162,6 @@ class EnaSource(Source):
             for k in ("strategies", "layout", "platform"):
                 e[k] = sorted(x for x in e[k] if x)
         return list(seen.values())
+
+    def enumerate_patients(self, accession: str, patient_regex: str | None = None) -> list[dict]:
+        return self.patients(accession, patient_regex)

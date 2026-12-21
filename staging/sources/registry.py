@@ -52,5 +52,14 @@ def for_accession(accession: str, prefer: str | None = None) -> list[Source]:
     return able
 
 
+def enumerator_for(accession: str) -> Source | None:
+    """The best source that can turn this accession into patients and runs.
+
+    Callers must ask this rather than naming a source. Hardcoding `by_name("ena")` meant an
+    ArrayExpress accession enumerated to nothing while the catalogue called it fetchable.
+    """
+    return next((s for s in SOURCES if s.enumerates and s.handles(accession)), None)
+
+
 def by_name(name: str) -> Source | None:
     return next((s for s in SOURCES if s.name == name), None)

@@ -169,9 +169,16 @@ minimal settings file does the same job.
 
 ## Status
 
-Implemented and tested: the `Source` contract and its verification (all seven paths, including
-md5 mismatch, size mismatch, challenge pages and idempotent re-fetch), `ena`, `sra_aws`, the
-registry, the capability matrix and its drift check, the approval gate and the results schema.
+Implemented: the `Source` contract and its verification, `ena`, `sra_aws`, `geo`, `arrayexpress`,
+the resolve-only `ega` and `dbgap`, the registry, the capability matrix and its drift check, the
+approval gate, the catalogue and the results schema.
+
+⚠ **Tested less than that sentence once claimed.** An earlier version of this file said the
+verification's "seven paths" were tested. They were exercised once, by hand, during development —
+md5 mismatch, size mismatch, challenge page, wrong magic, symlink refusal, idempotent re-fetch and
+transport failure — and **none of them has a committed test**. `staging/tests/` fetches real files
+over the network and checks happy paths. So the most dangerous logic here is the least covered, and
+what is covered is flaky by construction. Deterministic tests over local fixtures are the gap.
 
 Not yet written: `probe.py`, `fetch.py` and `request.py` — the orchestration that reads
 `approved.tsv`, runs the eight steps above, and holds a resumable per-file ledger so one probe and a

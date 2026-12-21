@@ -33,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from staging import request as req
 from staging.inspect_data import assess, load_capabilities, observe
-from staging.sources.registry import DECLARED_NOT_IMPLEMENTED, by_name, for_accession
+from staging.sources.registry import DECLARED_NOT_IMPLEMENTED, enumerator_for, for_accession
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -83,13 +83,12 @@ def probe_study(row: dict, search_name: str, caps: dict, keep: bool, dry_run: bo
                                      if known else "no implemented source serves this accession")
         return result
 
-    enumerator = by_name("ena")
+    enumerator = enumerator_for(accession)
     # `patient_regex` in approved.tsv names how this study's sample aliases encode a patient; its
     # first capture group is the patient key. Without it each library stands alone, and the probe
     # fetches one library rather than one patient - which it says, instead of pretending otherwise.
     patient_regex = (row.get("patient_regex") or "").strip() or None
-    samples = (enumerator.patients(accession, patient_regex)
-               if enumerator.handles(accession) else [])
+    samples = enumerator.enumerate_patients(accession, patient_regex) if enumerator else []
     sample = pick_sample(samples)
     if sample is None:
         result["blocking_reason"] = "no samples could be enumerated for this accession"

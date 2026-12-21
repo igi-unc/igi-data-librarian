@@ -119,6 +119,18 @@ class Source:
     def resolve(self, accession: str) -> list[RemoteFile]:
         raise NotImplementedError
 
+    # ---- enumeration -----------------------------------------------------------------------------
+
+    # Turning a study accession into its patients, samples and runs is a first-class operation, not
+    # an extra some subclasses happen to offer. It was not in this contract once, and callers
+    # reached for one named source instead (`by_name("ena")`); the result was that an ArrayExpress
+    # study could be drafted into an approval sheet as fetchable and then enumerate to nothing.
+    enumerates = False
+
+    def enumerate_patients(self, accession: str, patient_regex: str | None = None) -> list[dict]:
+        """Patients of a study: [{sample, runs, bytes, strategies, layout, platform, grouped}]."""
+        raise NotImplementedError(f"{self.name} cannot enumerate a study")
+
     # ---- shared fetch ---------------------------------------------------------------------------
 
     def fetch(self, rf: RemoteFile, dest_dir: Path, attempts: int = 3,
