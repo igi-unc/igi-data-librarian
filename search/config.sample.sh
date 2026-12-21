@@ -57,3 +57,8 @@ STORE_PATH=
 # names its file by a logical name in <search>/_build/roots.pointer, resolved as
 # $SEARCH_ROOTS_DIR/<name>.tsv. Columns: topic, root, entry, note.
 SEARCH_ROOTS_DIR=
+
+# Extra terms for the pre-commit scan (search/bin/scan_staged.py): a lab name, a storage mount, a
+# username, an identifier convention. One per line, or /a regex/. Kept OUTSIDE this repository
+# because a scanner that listed the terms it protects would publish them.
+SCAN_DENYLIST=

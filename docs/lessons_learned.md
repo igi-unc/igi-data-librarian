@@ -84,6 +84,21 @@ for it. The agents' own files stay exactly as produced.
 | Accessions asked for without saying "bare" | 38 warnings: annotations inside the accession field | still open; tighten the column's wording |
 | `tier0-unknown` not described as a queue | risk of reading an undetermined record as an assessed absence | the prompt and the findings template both say it is a queue |
 
+## Keeping a public repository clean
+
+**Do not rely on reading diffs.** Two derived artefacts carried a filesystem path into the
+repository in one week — a report's prepared tables, and a job export whose `destination` column is
+a path by definition. Both were noticed by eye, which is luck, not a process.
+
+`search/bin/scan_staged.py` runs as a pre-commit hook and refuses the commit. Its patterns are
+*shapes* — an absolute path, a key header, a token — because a scanner that hardcoded the lab's
+name, its mounts and its members' usernames would publish exactly what it protects. Site-specific
+terms live in a file outside the repository, named by `SCAN_DENYLIST`.
+
+Its first audit found 21 matches, all in the retired Slack application's configuration and tests,
+committed long before this work and **already public**. Scanning only staged content keeps those
+from blocking unrelated commits; `--all` is how they were found.
+
 ## Open questions for the next search
 
 * **The `tier0-unknown` queue is the cheapest remaining lead** after a search finishes — 34 records in

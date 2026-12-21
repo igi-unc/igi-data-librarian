@@ -1,0 +1,4 @@
+# Known-good matches for search/bin/scan_staged.py, one per line:
+#     <file>:<pattern-id>:<matched text>    # why it is safe
+#
+# An exception without a reason is how a scanner stops being trusted. Prefer fixing the file.

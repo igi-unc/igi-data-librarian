@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Refuse a commit carrying material that does not belong in a public repository.
+#
+# Enable once per clone (hooks are not shared by git):
+#     git config core.hooksPath .githooks
+#
+# Scans only what is STAGED, so pre-existing material does not block unrelated work. To audit
+# everything tracked:
+#     python3 search/bin/scan_staged.py --all
+#
+# Skip deliberately, if you must and know why:  git commit --no-verify
+set -euo pipefail
+repo=$(git rev-parse --show-toplevel)
+exec python3 -I "$repo/search/bin/scan_staged.py"

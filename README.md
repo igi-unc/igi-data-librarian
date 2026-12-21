@@ -82,9 +82,27 @@ registry and RAFT launcher are the parts worth reusing rather than rewriting. It
 maintained, and the accessioning role it used to serve now belongs to `igi-automaton` and
 `igi-lims`.
 
+## Working here
+
+Enable the pre-commit scan once per clone — git does not share hooks:
+
+```
+git config core.hooksPath .githooks
+cp search/config.sample.sh search/config.sh   # then fill it in
+```
+
+The scan refuses a commit carrying an absolute path, a key or a token, plus any site-specific term
+listed in the file `SCAN_DENYLIST` names. It checks **staged** content only, so pre-existing
+material does not block unrelated work; `python3 search/bin/scan_staged.py --all` audits everything
+tracked.
+
 ## Conventions
 
 This repository is treated as public. No participant or sample identifiers, no filesystem paths, no
 bucket names and no individuals' names belong in it — including in commit messages. Material of that
 kind stays in working notes outside the repository. On-disk search *results* are never committed for
 the same reason; only the method, prompts, schema and tools for running one.
+
+That rule is enforced by the pre-commit scan rather than by vigilance: twice a derived artefact
+carried a path in without anyone intending it, and both times it was caught by eye, which is the
+wrong mechanism for something that matters every commit.
