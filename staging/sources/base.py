@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import signal
 import re
 import shutil
 import subprocess
@@ -185,8 +186,23 @@ class Source:
             cmd = ["curl", "--fail", "--location", "--silent", "--show-error",
                    "--continue-at", "-", "--connect-timeout", "30",
                    "--max-time", str(timeout_s), "--output", str(part), rf.url]
-            proc = subprocess.run(cmd, capture_output=True, text=True)
-            rc, err = proc.returncode, (proc.stderr or "").strip()
+            # Its own process group, so an interrupted transfer can be stopped outright. Without
+            # this, a probe killed mid-download raised, ran its cleanup, and deleted a directory
+            # that curl was still writing into - leaving the data behind and reporting it removed.
+            rc, err = 1, ""
+            proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                    text=True, start_new_session=True)
+            try:
+                _, err = proc.communicate()
+                rc = proc.returncode
+                err = (err or "").strip()
+            except BaseException:
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except (ProcessLookupError, PermissionError, OSError):
+                    proc.kill()
+                proc.wait(timeout=10)
+                raise
             if rc == 0:
                 break
             # A refused connection or a closed stream is a transport problem, not absence.

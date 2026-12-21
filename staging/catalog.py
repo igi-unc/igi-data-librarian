@@ -34,7 +34,7 @@ REPO = Path(__file__).resolve().parents[1]
 FETCHABLE_VALUES = ("yes", "resolve-only", "no-source")
 
 APPROVED_COLUMNS = ["study_key", "accession", "approved", "scope", "source", "patient_regex",
-                    "approved_by", "approved_on", "note"]
+                    "samples", "approved_by", "approved_on", "note"]
 
 # Verdicts worth drafting into an approval sheet at all. `lens-minus` is included because a person
 # may still want it; everything below describes data there is no reason to fetch.
@@ -151,6 +151,7 @@ def draft_approved(search_dir: Path, rows: list[dict], force: bool) -> Path:
             "scope": "patient",
             "source": "",
             "patient_regex": "",
+            "samples": "",
             "approved_by": "NA",
             "approved_on": "NA",
             "note": note,
@@ -165,6 +166,9 @@ def draft_approved(search_dir: Path, rows: list[dict], force: bool) -> Path:
         "# source         blank for the registry's preference order, or a source name to force one\n"
         "# patient_regex  how this study's sample aliases encode a patient; first capture group is\n"
         "#                the key. Without it a probe fetches one library and says so.\n"
+        "# samples        semicolon-separated sample names to treat as ONE patient, for a study whose\n"
+        "#                grouping lives in its paper rather than in its sample names. Overrides\n"
+        "#                patient_regex and the richest-sample rule.\n"
         "# note           carries the search's verdict and whether this toolchain can fetch it:\n"
         "#                yes | resolve-only (describable, not downloadable) | no-source\n"
     )

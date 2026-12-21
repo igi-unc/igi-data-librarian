@@ -25,7 +25,10 @@ request call the same function, which is the point of `docs/interface_plan.md`.
 from __future__ import annotations
 
 import shutil
+import signal
+import time
 import traceback
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -46,8 +49,11 @@ RESULT_COLUMNS = [
     "claimed_layout", "observed_layout", "claimed_platform",
     "read_len_mean", "read_len_min", "read_len_max",
     "conversion_required", "pipeline_verdict", "blocking_reason",
-    "destination", "data_deleted", "bytes_deleted", "note",
+    "data_deleted", "bytes_deleted", "note",
 ]
+# `destination` is deliberately NOT here. It is a filesystem path, this table is committed, and the
+# repository is public. The path is in the job record in the store, which lives outside the
+# checkout and is where working-area detail belongs. The pre-commit scan caught this one.
 
 
 def outcome_row(o) -> dict:
@@ -61,6 +67,36 @@ def outcome_row(o) -> dict:
         if d[k] is None:
             d[k] = ""
     return d
+
+
+class Interrupted(Exception):
+    """A signal arrived. Raised so `finally` blocks run.
+
+    Python does not unwind the stack for SIGTERM or SIGINT by default, so a probe killed by a
+    timeout, a scheduler or Ctrl-C skipped its cleanup entirely and left part-downloaded data in
+    place - breaking the one promise a probe makes. Turning the signal into an exception makes the
+    existing `finally` do its job.
+    """
+
+
+@contextmanager
+def _cleanup_on_signal():
+    def raise_it(signum, _frame):
+        raise Interrupted(f"received {signal.Signals(signum).name}")
+    previous = {}
+    for sig in (signal.SIGTERM, signal.SIGINT):
+        try:
+            previous[sig] = signal.signal(sig, raise_it)
+        except (ValueError, OSError):
+            pass            # not the main thread, or not supported here; nothing to restore
+    try:
+        yield
+    finally:
+        for sig, handler in previous.items():
+            try:
+                signal.signal(sig, handler)
+            except (ValueError, OSError):
+                pass
 
 
 @dataclass
@@ -139,14 +175,40 @@ def enumerate_study(accession: str, patient_regex: str | None) -> list[dict]:
     return src.enumerate_patients(accession, patient_regex)
 
 
-def pick_patients(patients: list[dict], scope: str) -> list[dict]:
-    """A probe takes the richest patient; a fetch takes them all.
+def pick_patients(patients: list[dict], scope: str, named: list[str] | None = None) -> list[dict]:
+    """A probe takes the richest patient; a fetch takes them all. `named` overrides both.
 
-    Richest means most library strategies, then most data. Probing the thinnest sample can pass
+    Richest means most library strategies, then most data: probing the thinnest sample can pass
     every check and tell you nothing about the data you actually want.
+
+    `named` exists because a patient's samples are not always recognisably one patient. In one real
+    study the tumour exome, the matched normal and the RNA sit under three aliases sharing no token
+    - the grouping lives in the paper, not in the archive - so no regex can find it, and the richest
+    sample is an unrelated cell line. Naming the samples is then the only honest way to probe that
+    patient, and the names come from a person reading the paper.
     """
     if not patients:
         return []
+    if named:
+        wanted = {n.strip() for n in named if n.strip()}
+        chosen = [p for p in patients if p["sample"] in wanted]
+        missing = wanted - {p["sample"] for p in chosen}
+        if missing:
+            raise LookupError(
+                "approved.tsv names sample(s) this study does not have: "
+                + ", ".join(sorted(missing)))
+        # Named samples are treated as one patient: that is what naming them means.
+        merged = {
+            "sample": "+".join(p["sample"] for p in chosen),
+            "runs": [r for p in chosen for r in p["runs"]],
+            "bytes": sum(p.get("bytes", 0) for p in chosen),
+            "strategies": sorted({s for p in chosen for s in (p.get("strategies") or [])}),
+            "layout": sorted({l for p in chosen for l in (p.get("layout") or [])}),
+            "platform": sorted({x for p in chosen for x in (p.get("platform") or [])}),
+            "libraries": [p["sample"] for p in chosen],
+            "grouped": True,
+        }
+        return [merged]
     if scope == "study":
         return patients
     return [sorted(patients,
@@ -232,7 +294,8 @@ def run_study(row: dict, search: str, policy: Policy, caps: dict | None = None,
     except Exception as e:
         out.blocking_reason = f"{type(e).__name__}: {e}"
         return out
-    selected = pick_patients(patients, policy.scope)
+    named = [n for n in (row.get("samples") or "").split(";") if n.strip()]
+    selected = pick_patients(patients, policy.scope, named)
     if not selected:
         out.blocking_reason = "no patients could be enumerated for this accession"
         return out
@@ -290,57 +353,61 @@ def run_study(row: dict, search: str, policy: Policy, caps: dict | None = None,
     fetched: list[Path] = []
     kind = "fastq"
     try:
-        dest.mkdir(parents=True, exist_ok=True)
-        free = shutil.disk_usage(dest).free
-        if free < bytes_planned * 1.1:
-            out.status = "refused"
-            out.blocking_reason = (f"only {free/1e9:.1f} GB free where "
-                                   f"{bytes_planned*1.1/1e9:.1f} GB is needed")
-            store.finish(job_id, "refused", note=out.blocking_reason)
-            return out
+      with _cleanup_on_signal():
+          dest.mkdir(parents=True, exist_ok=True)
+          free = shutil.disk_usage(dest).free
+          if free < bytes_planned * 1.1:
+              out.status = "refused"
+              out.blocking_reason = (f"only {free/1e9:.1f} GB free where "
+                                     f"{bytes_planned*1.1/1e9:.1f} GB is needed")
+              store.finish(job_id, "refused", note=out.blocking_reason)
+              return out
 
-        for src, run, rf in plan:
-            kind = src.capabilities().delivers
-            prior = store.prior_delivery(search, study_key, policy.scope, rf.name)
-            if prior and store.delivered(prior["job_id"], rf.name, dest):
-                out.files_fetched += 1
-                fetched.append(dest / rf.name)
-                continue
-            result = src.fetch(rf, dest)
-            store.record_file(job_id, accession=run, sample=out.sample, source=src.name,
-                              url=rf.url, result=result, bytes_expected=rf.bytes_expected)
-            store.heartbeat(job_id)
-            out.seconds = round(out.seconds + result.seconds, 1)
-            out.bytes_got += result.bytes_got
-            out.checksum_status = result.checksum_status
-            out.content_check = result.content_check
-            if result.ok:
-                out.files_fetched += 1
-                fetched.append(Path(result.path))
-            elif out.blocking_reason == "NA":
-                out.blocking_reason = result.error or "fetch failed"
-        if out.seconds:
-            out.throughput_mb_s = round(out.bytes_got / 1048576 / out.seconds, 2)
+          for src, run, rf in plan:
+              kind = src.capabilities().delivers
+              prior = store.prior_delivery(search, study_key, policy.scope, rf.name)
+              if prior and store.delivered(prior["job_id"], rf.name, dest):
+                  out.files_fetched += 1
+                  fetched.append(dest / rf.name)
+                  continue
+              result = src.fetch(rf, dest)
+              store.record_file(job_id, accession=run, sample=out.sample, source=src.name,
+                                url=rf.url, result=result, bytes_expected=rf.bytes_expected)
+              store.heartbeat(job_id)
+              out.seconds = round(out.seconds + result.seconds, 1)
+              out.bytes_got += result.bytes_got
+              out.checksum_status = result.checksum_status
+              out.content_check = result.content_check
+              if result.ok:
+                  out.files_fetched += 1
+                  fetched.append(Path(result.path))
+              elif out.blocking_reason == "NA":
+                  out.blocking_reason = result.error or "fetch failed"
+          if out.seconds:
+              out.throughput_mb_s = round(out.bytes_got / 1048576 / out.seconds, 2)
 
-        complete = out.files_fetched == out.files_expected and out.files_fetched > 0
-        out.status = "ok" if complete else ("partial" if out.files_fetched else "failed")
+          complete = out.files_fetched == out.files_expected and out.files_fetched > 0
+          out.status = "ok" if complete else ("partial" if out.files_fetched else "failed")
 
-        # 6. read the data, where the policy says to, and only if it all arrived
-        if policy.read_data and complete:
-            o = observe(fetched, kind)
-            out.observed_layout = o.layout
-            out.read_len_mean, out.read_len_min, out.read_len_max = (
-                o.read_len_mean, o.read_len_min, o.read_len_max)
-            out.conversion_required = o.conversion_required
-            runnable, blockers, advisories = capability_verdict(out.claimed, caps, o)
-            out.pipeline_verdict = "pipeline-ready" if runnable else "pipeline-gap"
-            out.blocking_reason = "; ".join(blockers + [f"advisory: {x}" for x in advisories]) or "NA"
-        elif policy.read_data and not complete:
-            # Assessing a partial fetch and calling it ready is how a selection with missing files
-            # looks runnable.
-            out.pipeline_verdict = "fetch-failed"
-            out.blocking_reason = (f"only {out.files_fetched} of {out.files_expected} files arrived; "
-                                   "not assessed because it is incomplete")
+          # 6. read the data, where the policy says to, and only if it all arrived
+          if policy.read_data and complete:
+              o = observe(fetched, kind)
+              out.observed_layout = o.layout
+              out.read_len_mean, out.read_len_min, out.read_len_max = (
+                  o.read_len_mean, o.read_len_min, o.read_len_max)
+              out.conversion_required = o.conversion_required
+              runnable, blockers, advisories = capability_verdict(out.claimed, caps, o)
+              out.pipeline_verdict = "pipeline-ready" if runnable else "pipeline-gap"
+              out.blocking_reason = "; ".join(blockers + [f"advisory: {x}" for x in advisories]) or "NA"
+          elif policy.read_data and not complete:
+              # Assessing a partial fetch and calling it ready is how a selection with missing files
+              # looks runnable.
+              out.pipeline_verdict = "fetch-failed"
+              out.blocking_reason = (f"only {out.files_fetched} of {out.files_expected} files arrived; "
+                                     "not assessed because it is incomplete")
+    except Interrupted as e:
+        out.status = "failed"
+        out.blocking_reason = f"interrupted: {e}"
     except Exception as e:
         out.status = "failed"
         out.blocking_reason = f"{type(e).__name__}: {e}"
@@ -352,9 +419,18 @@ def run_study(row: dict, search: str, policy: Policy, caps: dict | None = None,
                     f"refused to delete {dest}: not a probe working directory"
             else:
                 n = sum(p.stat().st_size for p in dest.rglob("*") if p.is_file())
-                shutil.rmtree(dest, ignore_errors=True)
+                # Retry: a just-killed transfer can still have a file open for a moment, and a
+                # single ignore_errors sweep then leaves data behind while reporting it removed.
+                for attempt in range(3):
+                    shutil.rmtree(dest, ignore_errors=True)
+                    if not dest.exists():
+                        break
+                    time.sleep(0.5 * (attempt + 1))
                 out.data_deleted = not dest.exists()
-                out.bytes_deleted = n
+                out.bytes_deleted = n if out.data_deleted else 0
+                if not out.data_deleted:
+                    out.note = (out.note + " | " if out.note else "") + \
+                        f"CLEANUP FAILED: data remains at {dest}"
         store.finish(job_id, out.status, note=out.blocking_reason[:500],
                      files_total=out.files_expected, files_ok=out.files_fetched,
                      bytes_total=out.bytes_got)

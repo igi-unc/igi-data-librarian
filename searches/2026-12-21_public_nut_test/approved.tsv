@@ -8,9 +8,9 @@
 #                the key. Without it a probe fetches one library and says so.
 # note           carries the search's verdict and whether this toolchain can fetch it:
 #                yes | resolve-only (describable, not downloadable) | no-source
-study_key	accession	approved	scope	source	patient_regex	approved_by	approved_on	note
-EGAS00001001934	EGAS00001001934	no	patient			NA	NA	lens-only; also called Lee2017_AnnOncol, Lee2017_NMC; fetchable=resolve-only via ega; patients=2; not stated
-GSE241474	GSE241474	no	patient			NA	NA	lens-minus; fetchable=yes via geo; patients=1; not stated
-PMC11520346	NA	no	patient			NA	NA	lens-minus; fetchable=no-source via NA; patients=54; NA
-PRJNA339503	PRJNA339503	no	patient			NA	NA	lens-only; fetchable=yes via ena; patients=1; NA
-SAMD01928453	SAMD01928453	no	patient			NA	NA	lens-minus; also called Liang2026_FrontOncol, noncanonical_WCH2026; fetchable=yes via ena; patients=3; not stated
+study_key	accession	approved	scope	source	patient_regex	samples	approved_by	approved_on	note
+EGAS00001001934	EGAS00001001934	no	patient				NA	NA	lens-only; also called Lee2017_AnnOncol, Lee2017_NMC; fetchable=resolve-only via ega; patients=2; not stated
+GSE241474	GSE241474	no	patient				NA	NA	lens-minus; fetchable=yes via geo; patients=1; not stated
+PMC11520346	NA	no	patient				NA	NA	lens-minus; fetchable=no-source via NA; patients=54; NA
+PRJNA339503	PRJNA339503	yes	patient			NMC_tumor_sample_P896;Fibroblast_cell_line_PER-904N;NMC_cell_line_PER-909	Nathan Wheeler	2026-12-21	lens-only, patient P896. Its three types sit under three sample names that share no token - tumour exome, matched normal fibroblast exome, tumour RNA - so the samples are named explicitly rather than matched by a regex. The other 13 samples in this study are cell lines and are not this patient.
+SAMD01928453	SAMD01928453	no	patient				NA	NA	lens-minus; also called Liang2026_FrontOncol, noncanonical_WCH2026; fetchable=yes via ena; patients=3; not stated

@@ -99,6 +99,17 @@ Its first audit found 21 matches, all in the retired Slack application's configu
 committed long before this work and **already public**. Scanning only staged content keeps those
 from blocking unrelated commits; `--all` is how they were found.
 
+It then caught a **third** leak within days: a probe's results table carried a `destination`
+column, which is a filesystem path by definition. The first two were noticed by a person; this one
+was not, which is the whole argument for the hook. The fix was not to allow the match but to take
+the column out of the published table — working-area detail belongs in the job store outside the
+checkout, not in a committed result.
+
+The pattern across all three is the same: **a derived artefact inherits a field nobody thought of
+as sensitive.** Prepared report tables, job exports and result tables are all generated, so nobody
+reads them before they are committed. Generated output needs the check more than hand-written files
+do, not less.
+
 ## Open questions for the next search
 
 * **The `tier0-unknown` queue is the cheapest remaining lead** after a search finishes — 34 records in
