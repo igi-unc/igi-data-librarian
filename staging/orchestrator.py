@@ -121,6 +121,18 @@ class Policy:
                       "refuse_unrunnable": False, **kw})
 
     @classmethod
+    def describe(cls, **kw) -> "Policy":
+        """Say what a whole study holds, transferring nothing.
+
+        Study scope, because the question is "what does this study have?" - a patient-scoped
+        describe answers about one patient and reads as if it were the study, which is worse than
+        no answer. It never refuses: a study the pipeline cannot run is exactly the thing a person
+        wants described.
+        """
+        return cls(**{"scope": "study", "keep_data": False, "read_data": False,
+                      "refuse_unrunnable": False, "plan_only": True, **kw})
+
+    @classmethod
     def fetch(cls, **kw) -> "Policy":
         return cls(**{"scope": "study", "keep_data": True, "read_data": False,
                       "refuse_unrunnable": True, **kw})
@@ -288,11 +300,46 @@ def run_study(row: dict, search: str, policy: Policy, caps: dict | None = None,
         out.blocking_reason = DECLARED_NOT_IMPLEMENTED.get(known, "no implemented source serves this accession")
         return out
 
-    # 2. enumerate, then select by scope
+    # 2. enumerate, then select by scope.
+    #
+    # Not every source can enumerate. A controlled archive will describe a dataset in full - every
+    # file, its size, its checksum, the committee that governs it - and offer no way to list
+    # patients, because patient-level metadata is behind the same agreement as the data. Treating
+    # that as failure threw away the one thing such an archive is useful for before an application
+    # is made, so the study is described from its file manifest instead.
+    patients: list[dict] = []
+    enumerated = True
     try:
         patients = enumerate_study(accession, (row.get("patient_regex") or "").strip() or None)
+    except LookupError:
+        enumerated = False
     except Exception as e:
         out.blocking_reason = f"{type(e).__name__}: {e}"
+        return out
+
+    if not enumerated:
+        srcs = for_accession(accession, prefer=source_name)
+        if not srcs:
+            out.blocking_reason = "no source can enumerate or resolve this accession"
+            return out
+        src = srcs[0]
+        files = [f for f in src.resolve(accession)]
+        described = [f for f in files if f.bytes_expected or f.md5_published or f.url]
+        out.source = src.name
+        out.sample = f"{len(described)} file(s); patients not listed by this source"
+        out.files_expected = len(described)
+        out.bytes_planned = sum(f.bytes_expected or 0 for f in described)
+        out.sizes_all_known = all(f.bytes_expected for f in described) if described else False
+        caps_src = src.capabilities()
+        out.pipeline_verdict = "not-assessed"
+        with_md5 = sum(1 for f in described if f.md5_published)
+        out.blocking_reason = (
+            f"{caps_src.access_tier}: patients cannot be listed without access. "
+            f"{len(described)} file(s)"
+            + (f", {out.bytes_planned/1e12:.2f} TB" if out.bytes_planned else "")
+            + (f", checksum published for {with_md5}" if with_md5 else "")
+            + (f". Route: {caps_src.access_route}" if caps_src.access_route else ""))
+        out.status = "planned" if policy.plan_only else "refused"
         return out
     named = [n for n in (row.get("samples") or "").split(";") if n.strip()]
     selected = pick_patients(patients, policy.scope, named)

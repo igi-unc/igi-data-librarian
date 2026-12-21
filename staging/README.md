@@ -95,6 +95,29 @@ silently drop is the most expensive mistake available here, and it is not hypoth
 study to reach this point is 345.6 GB of single-end reads, which LENS prepares and then drops with
 no error. `--force` overrides and records the reason in the request.
 
+## One study, by accession
+
+A search finds studies nobody knew about. When someone already has an accession, that machinery is
+overhead between them and the question:
+
+```
+python3 staging/study.py describe PRJNA339503          # free: what does it have?
+python3 staging/study.py probe    PRJNA339503 --samples "A;B;C"
+python3 staging/study.py fetch    PRJNA339503 --go
+```
+
+It is not a second implementation: every verb calls the same `run_study` that `probe.py` and
+`fetch.py` drive, differing only in the `Policy`. The one thing a search supplies that a bare
+accession does not is a row from an approval sheet, so it writes one into
+`searches/adhoc/<accession>/` — which keeps the gate, the audit of who asked and when, the store,
+the ledger and the cleanup contract all on a single code path rather than two that drift.
+
+`describe` is study-scoped and transfers nothing. Where a source cannot enumerate patients — a
+controlled archive will describe a dataset in full and list no patients, because patient metadata
+sits behind the same agreement as the data — the study is described from its **file manifest**
+instead: how many files, how large, how many carry a published checksum, and what obtaining them
+would require. That is exactly what has to be known before an access application is made.
+
 ## Where state lives
 
 The authority is a **SQLite store outside the checkout** (`STORE_PATH` in `search/config.sh`,

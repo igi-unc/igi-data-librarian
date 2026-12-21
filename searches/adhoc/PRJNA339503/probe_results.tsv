@@ -1,0 +1,2 @@
+study_key	accession	sample	source	status	job_id	patients	runs	files_expected	files_fetched	bytes_planned	bytes_got	seconds	throughput_mb_s	sizes_all_known	checksum_status	content_check	claimed_layout	observed_layout	claimed_platform	read_len_mean	read_len_min	read_len_max	conversion_required	pipeline_verdict	blocking_reason	data_deleted	bytes_deleted	note
+PRJNA339503	PRJNA339503	NMC_tumor_sample_P896	ena	failed	probe-d223c20f1bf4	1	1	2	0	6571705290	0	0.0	0.0	yes	not-checked	not-checked	paired	NA	ILLUMINA				no	pipeline-ready	interrupted: received SIGTERM	yes	472483263	
