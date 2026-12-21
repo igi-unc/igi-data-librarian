@@ -1,11 +1,57 @@
-# Studies approved for a download probe. NOTHING is fetched for a study that is not listed here with
-# approved = yes: staging/probe.py refuses the row rather than interpreting it.
+# Studies drafted from this search's sample sets by staging/catalog.py. EVERY ROW STARTS
+# `approved = no`: drafting is not approving, and the gate refuses anything not changed to
+# `yes` by a person. Re-running keeps decisions already made here and adds only new studies.
 #
-# approved   yes | no      a person's decision, not a search verdict
-# scope      patient       probe one patient; `study` is for a full fetch, later
-# source     blank to take the registry's preference order, or a source name to force one
-# patient_regex  how this study's sample aliases encode a patient; first capture group is the key.
-#                Without it the probe fetches one library and says so, rather than calling it a patient.
-# approved_by / approved_on   who decided and when
+# scope          patient | study
+# source         blank for the registry's preference order, or a source name to force one
+# patient_regex  how this study's sample aliases encode a patient; first capture group is
+#                the key. Without it a probe fetches one library and says so.
+# note           carries the search's verdict and whether this toolchain can fetch it:
+#                yes | resolve-only (describable, not downloadable) | no-source
 study_key	accession	approved	scope	source	patient_regex	approved_by	approved_on	note
+ABCPsc	GSE233203	no	patient			NA	NA	lens-minus; fetchable=yes via geo; patients=7; NA
+BETpolyamine	GSE287799	no	patient			NA	NA	lens-minus; fetchable=yes via geo; patients=3 RNA patients; 2 ATAC patients; overlap unknown; NA
+Bcell-MPE	GSE220822	no	patient			NA	NA	lens-minus; fetchable=yes via geo; patients=NA (sorted-cell bulk study; patient count not stated); 6 samples
+BcellMPE	GSE220822	no	patient			NA	NA	lens-minus; fetchable=yes via geo; patients=NA; NA
+BreastAutopsy-7Fluids-2025	EGAS50000001303	no	patient			NA	NA	lens-minus; fetchable=resolve-only via ega; patients=11 (WES cohort); up to 15 of 20 total autopsy patients had pleural fluid available (Fig. 2D: ctDNA detected in pleural fluid at 80%, 12/15); 20 autopsied patients total; 86 liquid WES samples across seven fluid types from 11 patients; 216 liquid + 745 tissue samples in the lpWGS superset
+BreastCSC-PE-WGS	EGAS00001002343	no	patient			NA	NA	lens-minus; fetchable=resolve-only via ega; patients=25 (per description); 20 samples listed; 25 patients / 20 samples
+CDK46i-breast-scRNA	GSE262288	no	patient			NA	NA	lens-minus; fetchable=yes via geo; patients=6 (of 19 total in the scRNA cohort; 13 excluded as non-pleural); 19 total scRNA samples, 6 of which are pleural effusion
+Cedoz2018	PRJNA419420	no	patient			NA	NA	lens-minus; fetchable=yes via ena; patients=27; 27 patients, 512 Gbases, 0.40 Tbytes, 81 SRA experiments total
+CircExosome	GSE171540	no	patient			NA	NA	lens-minus; fetchable=yes via geo; patients=NA; NA
+CircMPE	GSE122427	no	patient			NA	NA	lens-minus; fetchable=yes via geo; patients=3; NA
+Creaney2022	EGAS00001005196	no	patient			NA	NA	lens-minus; fetchable=resolve-only via ega; patients=37; NA
+HK2CTC	E-MTAB-8767	no	patient			NA	NA	lens-minus; fetchable=yes via arrayexpress; patients=3; NA
+Huang2021	GSE185058	no	patient			NA	NA	lens-minus; fetchable=yes via geo; patients=5; NA
+Huang2021NatComm	GSE185058	no	patient			NA	NA	lens-minus; fetchable=yes via geo; patients=5; not stated
+Jeong2022iScience	PRJNA668853	no	patient			NA	NA	lens-minus; fetchable=yes via ena; patients=NA - not enumerated in text read; ENA lists 9 distinct BioSamples under this BioProject; not stated
+Kim2020	GSE131907	no	patient			NA	NA	lens-minus; fetchable=yes via geo; patients=5; 208,506 cells total across the 58-sample study (PE-specific cell count not broken out)
+Kim2020NatComm	GSE131907	no	patient			NA	NA	lens-minus; fetchable=yes via geo; patients=>=5 confirmed by sampling GSM records (EFFUSION_06, 11, 12, 13, 64 - patient IDs P1006, P1011, P1012, P1064 confirmed, one more inferred); full PE roster of the 44-patient study not exhaustively enumerated in this pass; not stated
+Kim2022-EGFRTKI	PRJNA668853	no	patient			NA	NA	lens-minus; fetchable=yes via ena; patients=9; 9 patients, 229 Gbases, 0.12 Tbytes
+LiquidBiopsy-LUAD-scRNA	E-MTAB-8530	no	patient			NA	NA	lens-minus; fetchable=yes via arrayexpress; patients=NA (not stated in the record read); NA
+Lu2026	GSE342167	no	patient			NA	NA	lens-minus; fetchable=yes via geo; patients=1; NA
+MPE-TCRBCR-NGDC	PRJCA002597	no	patient			NA	NA	lens-minus; fetchable=no-source via NA; patients=5; 10 biosamples / 5 patients
+MPE-mononuclear	PRJNA970083	no	patient			NA	NA	lens-minus; fetchable=yes via ena; patients=1 (inferred from 1 biosample; may be a pilot subset of a larger unlisted cohort); 1 biosample
+NCI_MPE_Treactive_Tcells	GSE342167	no	patient			NA	NA	lens-minus; fetchable=yes via geo; patients=1; not stated
+NUTmouse	GSE241474	no	patient			NA	NA	lens-minus; fetchable=yes via geo; patients=1; NA
+PE-16S-microbiome	PRJNA865295	no	patient			NA	NA	lens-minus; fetchable=yes via ena; patients=NA (244 biosamples total across malignant/paramalignant/non-malignant; malignant-only count not broken out); 244 biosamples total (malignant + paramalignant + nonmalignant combined)
+PEL-lymphoma-array	GSE2149	no	patient			NA	NA	lens-minus; fetchable=yes via geo; patients=3 (direct patient samples; 9 cell lines excluded as not-patient-data); 9 cell lines + 3 patient samples
+PericardialEffusion-NSCLC-panel	HRA002198	no	patient			NA	NA	lens-minus; fetchable=no-source via NA; patients=5 (pleural-effusion-supernatant patients only; other 21+ patients in the cohort are pericardial/tissue and excluded); 5 pleural-effusion-supernatant patients (of a larger 26-pericardial-effusion-centred cohort)
+SAGE-MPE-legacy	GSE25748	no	patient			NA	NA	lens-minus; fetchable=yes via geo; patients=NA; NA
+Shao2021	GSE185058	no	patient			NA	NA	lens-minus; fetchable=yes via geo; patients=5; 5 paired blood+MPE samples
 Sneddon2018	PRJNA419420	yes	patient		^(MMCL_\d+)	NA	NA	lens-plus, 30 patients, 345.6 GB. Access is NOT the obstacle: open at ENA/SRA, and the fast AWS route plus conversion gives byte-identical reads (verified 2026-12-18). The blocker is the pipeline: these are single-end short reads, which LENS prepares and then drops with no error, so a run would report success having analysed nothing. staging/fetch.py refuses this study for that reason. Also pending in open item 23: cultured effusion cells, and mesothelioma rather than carcinoma.
+Snijder2024	GSE240953	no	patient			NA	NA	lens-minus; fetchable=yes via geo; patients=105 total cohort; pleural-specific count not broken out; 150 MSE samples / 105 patients (pan-cancer); pleural-only counts not separately stated
+TNFR2-MPE	PRJNA1170877	no	patient			NA	NA	lens-minus; fetchable=yes via ena; patients=NA (not stated); 6 biosamples
+Tiran2017PLOSONE	EGAS00001002343	no	patient			NA	NA	lens-minus; fetchable=resolve-only via ega; patients=8; not stated
+WangWXS	E-MTAB-4948	no	patient			NA	NA	lens-minus; fetchable=yes via arrayexpress; patients=NA; NA
+Wangsc	E-MTAB-8530	no	patient			NA	NA	lens-minus; fetchable=yes via arrayexpress; patients=1; NA
+Wegmann2024	GSE240953	no	patient			NA	NA	lens-minus; fetchable=yes via geo; patients=at least 5; NA
+Whitfield2023	GSE208532	no	patient			NA	NA	lens-minus; fetchable=yes via geo; patients=7; 10 MPE samples / 7 patients
+Whitfield2023CTM	GSE208532	no	patient			NA	NA	lens-minus; fetchable=yes via geo; patients=7; not stated
+breast_CSC_pleural_CNV	EGAS00001002343	no	patient			NA	NA	lens-minus; fetchable=resolve-only via ega; patients=25 (20 with sequencing data per EGA page); not stated
+chan2021_sclc_htan	HTAN HTA8	no	patient			NA	NA	lens-minus; fetchable=no-source via NA; patients=unknown exact number of the 19 total SCLC patients contributing pleural-effusion specimens specifically; not isolable from available metadata; not stated in sources read
+circRNA-LAMPE	GSE122427	no	patient			NA	NA	lens-minus; fetchable=yes via geo; patients=3 (malignant arm; 3 more are tuberculous/non-malignant, excluded); 3 malignant + 3 tuberculous samples
+circRNA-exosome-MPE	GSE171540	no	patient			NA	NA	lens-minus; fetchable=yes via geo; patients=NA; NA
+immunotherapy_pretx_scrna	EGAD00001008703	no	patient			NA	NA	lens-minus; fetchable=resolve-only via ega; patients=26 total cohort patients; number with pleural effusion specifically not stated; not stated
+kim2020_scrna_pe_subset	EGAD00001005054	no	patient			NA	NA	lens-minus; fetchable=resolve-only via ega; patients=5 (of 44 total cohort patients); 1.3 TB (stated on EGA dataset page)
+tall_behjati_2025	CELLxGENE collection 962df42d-9675-4d05-bc75-597ec7bf4afb	no	patient			NA	NA	lens-minus; fetchable=no-source via NA; patients=cohort has 37 patients total; pleural-fluid-specific count unknown; not stated for the pleural-fluid subset specifically; 333,487 cells stated for the whole extension-cohort dataset
+whitfield2023_brca_mpe	GSE208532	no	patient			NA	NA	lens-minus; fetchable=yes via geo; patients=7; not stated (cell count ~65,000 given, not file size)

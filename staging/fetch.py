@@ -72,7 +72,9 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--search", required=True)
-    ap.add_argument("--study", required=True, help="study_key from the search's approved.tsv")
+    ap.add_argument("--study", help="study_key from the search's approved.tsv")
+    ap.add_argument("--all", action="store_true",
+                    help="every approved study in the search, in turn")
     ap.add_argument("--dest", help="where to write (default: the configured staging root)")
     ap.add_argument("--source", default=None, help=f"force a source (default: {DEFAULT_SOURCE})")
     ap.add_argument("--go", action="store_true", help="actually fetch; without it, plan and stop")
@@ -83,11 +85,36 @@ def main() -> int:
 
     search_dir = Path(a.search) if Path(a.search).is_dir() else REPO / a.search
     rows = {r.get("study_key"): r for r in req.approved_rows(search_dir)}
+
+    if not (a.study or a.all):
+        raise SystemExit("Give --study KEY, or --all for every approved study.")
+
+    if a.all:
+        if not rows:
+            print(f"No approved studies in {search_dir}/approved.tsv.")
+            return 0
+        print(f"{len(rows)} approved study/studies in {search_dir.name}\n")
+        worst = 0
+        for i, (key, row) in enumerate(sorted(rows.items()), 1):
+            print(f"--- [{i}/{len(rows)}] {key}")
+            worst = max(worst, fetch_one(row, key, search_dir, a))
+            print()
+        return worst
+
     row = rows.get(a.study)
     if row is None:
         raise SystemExit(
             f"{a.study} is not approved in {search_dir}/approved.tsv. "
             "A study is fetched only when a person marks it `yes`; the gate does not interpret.")
+    return fetch_one(row, a.study, search_dir, a)
+
+
+def fetch_one(row: dict, study_key: str, search_dir: Path, a) -> int:
+    """One study, planned or fetched. Returns a shell-style status so a batch can report the worst.
+
+    A batch keeps going after a refusal or a failure: one study the pipeline cannot run is not a
+    reason to abandon the others, and stopping would hide the rest of the answer.
+    """
 
     accession = (row.get("accession") or "").strip()
     source_name = a.source or (row.get("source") or "").strip() or DEFAULT_SOURCE
@@ -98,7 +125,7 @@ def main() -> int:
     runnable, why = capability_gate(claimed, caps)
 
     gb = bytes_total / 1e9
-    print(f"study      {a.study} ({accession})")
+    print(f"study      {study_key} ({accession})")
     print(f"patients   {len(patients)}   runs {len(runs)}")
     print(f"size       {gb:.1f} GB as the record states it")
     print(f"source     {source_name}" + ("" if a.source else "  (default)"))
@@ -106,7 +133,8 @@ def main() -> int:
     print(f"pipeline   {'can run this' if runnable else 'CANNOT run this'}: {why}")
 
     if a.max_gb and gb > a.max_gb:
-        raise SystemExit(f"\nplan is {gb:.1f} GB, over the --max-gb {a.max_gb} limit.")
+        print(f"\nplan is {gb:.1f} GB, over the --max-gb {a.max_gb} limit.")
+        return 1
 
     if not runnable and not a.force:
         print("\nRefusing to fetch: the pipeline would not produce a result from this data.")
@@ -119,12 +147,14 @@ def main() -> int:
         print("\nPlan only. Re-run with --go to fetch.")
         return 0
 
-    dest = Path(a.dest).expanduser() if a.dest else req.tmp_root_for(search_dir.name) / a.study
-    free = shutil.disk_usage(dest.parent if dest.parent.exists() else REPO).free
+    dest = Path(a.dest).expanduser() / study_key if a.dest else req.tmp_root_for(search_dir.name) / study_key
+    dest.mkdir(parents=True, exist_ok=True)
+    free = shutil.disk_usage(dest).free
     if free < bytes_total * 1.1:
-        raise SystemExit(f"\nonly {free/1e9:.1f} GB free where {gb*1.1:.1f} GB is needed.")
+        print(f"\nonly {free/1e9:.1f} GB free where {gb*1.1:.1f} GB is needed.")
+        return 1
 
-    r = req.Request(search=search_dir.name, study_key=a.study, accession=accession, scope="study",
+    r = req.Request(search=search_dir.name, study_key=study_key, accession=accession, scope="study",
                     source_requested=source_name, approved_by=row.get("approved_by", "NA"),
                     approved_on=row.get("approved_on", "NA"), state="fetching",
                     started=req.now(), tmp_root=str(dest))
@@ -147,7 +177,7 @@ def main() -> int:
                 skipped += 1
                 continue
             fr = src.fetch(rf, dest)
-            ledger.record(study_key=a.study, accession=run, sample=run,
+            ledger.record(study_key=study_key, accession=run, sample=run,
                           source=src.name, url=rf.url, result=fr)
             r.bytes_total += fr.bytes_got
             if fr.ok:

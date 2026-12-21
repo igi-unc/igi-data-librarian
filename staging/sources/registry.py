@@ -16,6 +16,7 @@ A probe records which source it used and what throughput it saw, so this order s
 """
 from __future__ import annotations
 
+from .arrayexpress import ArrayExpressSource
 from .base import Source
 from .dbgap import DbGapSource
 from .ega import EgaSource
@@ -25,7 +26,8 @@ from .sra_aws import SraAwsSource
 
 # Order is preference, best first. Resolve-only sources sit here too: they cannot fetch, but they
 # answer fully about what a controlled dataset contains, which is what decides whether to apply.
-SOURCES: list[Source] = [SraAwsSource(), EnaSource(), GeoSource(), EgaSource(), DbGapSource()]
+SOURCES: list[Source] = [SraAwsSource(), EnaSource(), ArrayExpressSource(), GeoSource(),
+                         EgaSource(), DbGapSource()]
 
 # Resources with no source at all. Named so a probe reports "not implemented" rather than "unknown
 # accession", which are different answers.

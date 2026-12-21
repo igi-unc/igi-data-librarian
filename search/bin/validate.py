@@ -57,7 +57,10 @@ def leading_token(value):
 def check_table(path, schema_name, problems, warnings, require_matrix_dir=None):
     schema = read_schema(schema_name)
     key = "required" if schema_name.startswith("records") else "required_for"
-    expected = [s["column"] for s in schema if s[key] != "merge"]
+    # `merge` and `derived` columns are added by tooling after an agent writes its table, so a file
+    # is valid with or without them.
+    added_later = {"merge", "derived"}
+    expected = [s["column"] for s in schema if s[key] not in added_later]
     merged = [s["column"] for s in schema]
     header, rows = read_tsv(path)
     if not header:

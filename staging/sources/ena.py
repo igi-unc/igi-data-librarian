@@ -30,7 +30,7 @@ FIELDS = ("run_accession,sample_alias,sample_accession,library_strategy,library_
           "fastq_ftp,fastq_bytes,fastq_md5,submitted_ftp,sra_ftp")
 
 # What this source is willing to be asked about.
-ACC = re.compile(r"^(PRJ[EDN][A-Z]\d+|SRR\d+|ERR\d+|DRR\d+|SRS\d+|SAM[END][A-Z]?\d+|SRP\d+|ERP\d+)$", re.I)
+ACC = re.compile(r"^(PRJ[EDN][A-Z]\d+|[SED]RR\d+|[SED]RS\d+|[SED]RP\d+|[SED]RX\d+|SAM[END][A-Z]?\d+)$", re.I)
 
 
 class EnaSource(Source):

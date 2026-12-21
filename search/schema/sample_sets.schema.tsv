@@ -38,3 +38,6 @@ already_known	all	yes|no
 open_questions	all	free text	What a person must resolve before the row can be relied on.
 _source	merge	free text	Added by merge.sh.
 _regraded	merge	free text or `NA`	Added by merge.sh: the column re-graded for this row and the change made. Not written by agents.
+_fetchable	derived	yes|resolve-only|no-source	Added by staging/catalog.py: whether THIS toolchain can fetch the set, which is a different question from data_access (whether anyone can). A study open to the world may still have no source here.
+_fetch_source	derived	free text or `NA`	The source that would serve it.
+_fetch_accession	derived	free text or `NA`	The accession that source would use; a set often carries several and the best-served one decides.
