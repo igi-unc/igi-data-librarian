@@ -51,9 +51,15 @@ def plan_study(accession: str, patient_regex: str | None, source_name: str):
             "study's contents; both are needed before a fetch can be planned.")
     patients = src.enumerate_patients(accession, patient_regex)
     runs = [r for p in patients for r in p["runs"]]
+    # Every layout and platform in the study, not the first one seen. Taking `next(...)` judged a
+    # mixed study on whichever sample happened to iterate first, which could pass a study that is
+    # half unrunnable or refuse one that is mostly fine.
+    layouts = sorted({l.lower() for p in patients for l in p["layout"] if l})
+    platforms = sorted({x for p in patients for x in p["platform"] if x})
     claimed = {
-        "layout": next((l.lower() for p in patients for l in p["layout"]), "NA"),
-        "platform": next((x for p in patients for x in p["platform"]), ""),
+        "layout": layouts[0] if len(layouts) == 1 else ("NA" if not layouts else "mixed"),
+        "layouts": layouts,
+        "platform": "; ".join(platforms),
         "selection": "",
     }
     bytes_total = sum(p["bytes"] for p in patients)
@@ -61,14 +67,22 @@ def plan_study(accession: str, patient_regex: str | None, source_name: str):
 
 
 def capability_gate(claimed: dict, caps: dict) -> tuple[bool, str]:
+    """A study is runnable only if EVERY layout it contains is."""
     """Would the pipeline run this? Judged before a byte is moved, from the record's own claims -
     the data cannot be read until it is fetched, which is exactly the chicken-and-egg a probe
     exists to break. A probe's result for the same study is better evidence; this is the floor."""
-    a = assess(Observation(), claimed, caps,
-               layout_source="claimed by the record; nothing fetched yet")
-    if a.blockers:
-        return False, "; ".join(a.blockers)
-    return True, "; ".join(a.advisories) if a.advisories else "no blockers"
+    layouts = claimed.get("layouts") or [claimed.get("layout", "NA")]
+    blockers, advisories = [], []
+    for layout in layouts:
+        a = assess(Observation(), {**claimed, "layout": layout}, caps,
+                   layout_source=f"claimed by the record for {layout} samples; nothing fetched yet")
+        blockers += a.blockers
+        advisories += a.advisories
+    if len(layouts) > 1:
+        advisories.append(f"study mixes read layouts: {', '.join(layouts)}")
+    if blockers:
+        return False, "; ".join(dict.fromkeys(blockers))
+    return True, "; ".join(dict.fromkeys(advisories)) if advisories else "no blockers"
 
 
 def main() -> int:
@@ -150,7 +164,8 @@ def fetch_one(row: dict, study_key: str, search_dir: Path, a) -> int:
         print("\nPlan only. Re-run with --go to fetch.")
         return 0
 
-    dest = Path(a.dest).expanduser() / study_key if a.dest else req.tmp_root_for(search_dir.name) / study_key
+    dest = (Path(a.dest).expanduser() / study_key if a.dest
+            else req.work_dir_for(search_dir.name, study_key, "study"))
     dest.mkdir(parents=True, exist_ok=True)
     free = shutil.disk_usage(dest).free
     if free < bytes_total * 1.1:

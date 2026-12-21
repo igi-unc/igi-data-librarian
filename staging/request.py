@@ -77,7 +77,10 @@ class Request:
 
     @property
     def dir(self) -> Path:
-        return REPO / "requests" / self.search / self.study_key
+        # Scope is part of the identity. Without it a probe and a fetch of the same study shared one
+        # ledger: the probe's cleanup deleted the fetch's data while the ledger still reported those
+        # files complete, so a resumed fetch skipped re-downloading them. Silent data loss.
+        return REPO / "requests" / self.search / self.study_key / self.scope
 
     def row(self) -> dict:
         d = asdict(self)
@@ -168,6 +171,13 @@ def config_value(key: str) -> str:
         if line.startswith(f"{key}=") and not line.startswith("#"):
             return line.split("=", 1)[1].strip().strip('"').strip("'")
     return ""
+
+
+def work_dir_for(search: str, study_key: str, scope: str) -> Path:
+    """Where a request's data goes. Scoped, so a probe's disposable copy and a fetch's kept data
+    can never be the same directory."""
+    root = tmp_root_for(search)
+    return root / ("probe" if scope == "patient" else "fetch") / study_key
 
 
 def tmp_root_for(search: str) -> Path:

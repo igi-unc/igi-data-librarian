@@ -105,7 +105,7 @@ def probe_study(row: dict, search_name: str, caps: dict, keep: bool, dry_run: bo
                     approved_by=row.get("approved_by", "NA"),
                     approved_on=row.get("approved_on", "NA"),
                     state="planned", started=req.now())
-    tmp = req.tmp_root_for(search_name) / study_key
+    tmp = req.work_dir_for(search_name, study_key, "patient")
     r.tmp_root = str(tmp)
     ledger = req.Ledger(r)
 
@@ -180,6 +180,11 @@ def probe_study(row: dict, search_name: str, caps: dict, keep: bool, dry_run: bo
             if keep:
                 print(f"  --keep: data left at {tmp} ({dir_bytes(tmp)/1e9:.2f} GB); "
                       "it is yours to remove")
+                r.tmp_deleted = "no"
+            elif "/probe/" not in str(tmp):
+                # A probe deletes only its own scoped working directory. Refusing anything else is
+                # cheap insurance against a path change turning cleanup into data loss.
+                print(f"  refusing to delete {tmp}: not a probe working directory")
                 r.tmp_deleted = "no"
             else:
                 n = dir_bytes(tmp)

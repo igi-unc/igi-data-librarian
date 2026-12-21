@@ -62,8 +62,12 @@ class ArrayExpressSource(Source):
                "--data-urlencode", "fields=study_accession,secondary_study_accession",
                "--data-urlencode", "format=tsv"]
         out = subprocess.run(cmd, capture_output=True, text=True)
+        if out.returncode != 0:
+            # A failed query says nothing about whether ENA indexes this accession. Reporting it as
+            # absence is the mistake docs/lessons_learned.md records; raise instead.
+            raise RuntimeError(f"ENA index query failed for {acc}: {out.stderr.strip()[:160]}")
         found = None
-        if out.returncode == 0:
+        if True:
             rows = list(csv.DictReader(io.StringIO(out.stdout), delimiter="\t"))
             if rows:
                 found = (rows[0].get("study_accession") or

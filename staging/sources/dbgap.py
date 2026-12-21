@@ -48,10 +48,23 @@ class DbGapSource(Source):
 
     @staticmethod
     def _get(url: str) -> str | None:
+        """None means the archive answered and had nothing; a transport failure raises.
+
+        Returning None for both turned an unreachable host into 'no public study directory', which
+        reads as 'this study does not exist' - the error docs/lessons_learned.md warns about.
+        """
         out = subprocess.run(
-            ["curl", "--fail", "--silent", "--show-error", "--location", "--max-time", "90", url],
+            ["curl", "--silent", "--show-error", "--location", "--max-time", "90",
+             "--write-out", "%{http_code}", "--output", "/dev/stdout", url],
             capture_output=True, text=True)
-        return out.stdout if out.returncode == 0 else None
+        if out.returncode != 0:
+            raise RuntimeError(f"dbGaP request failed for {url}: {out.stderr.strip()[:160]}")
+        body, code = out.stdout[:-3], out.stdout[-3:]
+        if code == "404":
+            return None
+        if not code.startswith("2"):
+            raise RuntimeError(f"dbGaP returned HTTP {code} for {url}")
+        return body
 
     def versions(self, accession: str) -> list[str]:
         base = accession.strip().lower().split(".")[0]
