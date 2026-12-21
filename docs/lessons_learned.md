@@ -110,6 +110,23 @@ as sensitive.** Prepared report tables, job exports and result tables are all ge
 reads them before they are committed. Generated output needs the check more than hand-written files
 do, not less.
 
+## Transfers
+
+**Give a flaky host more attempts, not the same as a reliable one.** EBI's transfer host closed one
+real probe's download with 2.47 GB still to come, then refused the next connection outright — three
+times each, which was the whole retry budget. Resume means an extra attempt continues rather than
+restarts, so patience costs almost nothing there. A source now declares its own `fetch_attempts`:
+ENA asks for eight with exponential backoff, the AWS mirror three.
+
+**A failed transfer must not be assessed.** That same probe fetched 0 of 2 files and reported
+`fetch-failed: only 0 of 2 files arrived; not assessed because it is incomplete`, deleted the 0.79 GB
+it had, and left nothing behind. A partial fetch assessed as though complete is how a study with
+missing mates looks runnable.
+
+**A setting stored for one call should not silently govern the next.** An ad-hoc study sheet keeps
+`source`, `patient_regex` and `samples` so a hand edit survives a re-run — but a route chosen once
+then applied silently is a surprise, so the reuse is now printed.
+
 ## Open questions for the next search
 
 * **The `tier0-unknown` queue is the cheapest remaining lead** after a search finishes — 34 records in

@@ -74,6 +74,12 @@ def sheet_for(accession: str, *, who: str, source: str, patient_regex: str,
         "approved_on": existing.get("approved_on") or date.today().isoformat(),
         "note": existing.get("note") or "named directly by accession, not found by a search",
     }
+    # Which values came from the sheet rather than this invocation. The sheet is kept so a hand
+    # edit survives a re-run - but a route chosen once for one call then applied silently to the
+    # next is a surprise, so it is reported rather than hidden.
+    inherited = [k for k in ("source", "patient_regex", "samples")
+                 if not locals().get(k) and existing.get(k)]
+
     with p.open("w", newline="") as fh:
         fh.write("# One study, named directly by accession rather than found by a search.\n"
                  "# Written by staging/study.py. Everything downstream reads this row exactly as it\n"
@@ -81,7 +87,7 @@ def sheet_for(accession: str, *, who: str, source: str, patient_regex: str,
         w = csv.DictWriter(fh, fieldnames=APPROVED_COLUMNS, delimiter="\t")
         w.writeheader()
         w.writerow(row)
-    return p, row
+    return p, row, inherited
 
 
 def show_routes(accession: str) -> None:
@@ -161,8 +167,12 @@ def main() -> int:
 
     accession = a.accession.strip()
     scope = "patient" if a.verb == "probe" else "study"
-    sheet, row = sheet_for(accession, who=a.by or "unnamed", source=a.source,
-                           patient_regex=a.patient_regex, samples=a.samples, scope=scope)
+    sheet, row, inherited = sheet_for(accession, who=a.by or "unnamed", source=a.source,
+                                      patient_regex=a.patient_regex, samples=a.samples, scope=scope)
+    if inherited:
+        print(f"note       reusing from {sheet.name}: "
+              + ", ".join(f"{k}={row[k]!r}" for k in inherited)
+              + "\n           pass the flag explicitly to override, or edit that file")
 
     show_routes(accession)
     print()

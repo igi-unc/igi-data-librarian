@@ -1,5 +1,0 @@
-# One study, named directly by accession rather than found by a search.
-# Written by staging/study.py. Everything downstream reads this row exactly as it
-# reads a search's, so there is one code path rather than two.
-study_key	accession	approved	scope	source	patient_regex	samples	approved_by	approved_on	note
-PXD054498	PXD054498	yes	study				unnamed	2026-12-21	named directly by accession, not found by a search

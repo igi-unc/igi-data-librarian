@@ -45,6 +45,11 @@ class EnaSource(Source):
             delivers="fastq",
             supports_resume=True,
             supports_ranges=True,
+            # Measured, not guessed: on one real probe this host closed a transfer with 2.47 GB
+            # still to come and refused the next connection outright, three times each. Resume
+            # means an extra attempt continues rather than restarts, so patience is cheap here and
+            # three attempts is simply too few.
+            fetch_attempts=8,
             caveats=(
                 "serves only the cDNA read of 10x runs; index and barcode reads are not offered",
                 "transfer host closes connections mid-stream and intermittently refuses them",

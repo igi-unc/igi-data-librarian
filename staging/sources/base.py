@@ -72,6 +72,9 @@ class SourceCapabilities:
     # for access - and an application made without it is wasted effort. So a resolve-only source
     # answers resolve() fully and refuses fetch() with the route named, rather than being absent.
     resolve_only: bool = False
+    # How many times to try one file. A host that closes connections mid-stream needs more
+    # patience than a reliable one, and resume means each attempt continues rather than restarts.
+    fetch_attempts: int = 3
 
 
 @dataclass
@@ -134,7 +137,7 @@ class Source:
 
     # ---- shared fetch ---------------------------------------------------------------------------
 
-    def fetch(self, rf: RemoteFile, dest_dir: Path, attempts: int = 3,
+    def fetch(self, rf: RemoteFile, dest_dir: Path, attempts: int | None = None,
               timeout_s: int = 7200) -> FetchResult:
         """Download one file into dest_dir, atomically, verifying what can be verified.
 
@@ -149,6 +152,8 @@ class Source:
             a changed size can mean the deposit was withdrawn or replaced.
         """
         caps = self.capabilities()
+        if attempts is None:
+            attempts = caps.fetch_attempts
         if caps.resolve_only:
             # Not a failure: the file is real, its size and checksum are known, and the route to it
             # is named. Reported with the same word a search uses for data that cannot be obtained.
@@ -208,7 +213,7 @@ class Source:
             # A refused connection or a closed stream is a transport problem, not absence.
             # Why: a HEAD 404 and a 405 were both once read as "this service is unusable"; they
             # were neither. Transport failures are retried and reported as such.
-            time.sleep(2 * attempt)
+            time.sleep(min(60, 3 * 2 ** (attempt - 1)))
 
         res.seconds = round(time.time() - start, 1)
         if rc != 0:
