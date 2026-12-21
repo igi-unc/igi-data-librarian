@@ -1,0 +1,5 @@
+key	agents	title	body
+manifests	claude	RAFT manifest folders	The manifest tree. Manifests state patient and library type directly, so this partition is both the highest-yield and the one that makes the others interpretable: work it first and reuse what it tells you. Build every patient x data-type matrix with the shared tool rather than by hand.
+datasets_a	claude	Dataset folders, first half	Dataset folders the first pass listed and never opened. Expect most to be sequencing-only; the value here is coverage, so the count of folders you give a verdict must equal the count you were given.
+datasets_b	claude	Dataset folders, second half	As datasets_a, over the remaining folders. Where a folder appears to duplicate one in the other half, say so in the reason rather than assuming the other agent has it.
+skipped_trees	claude	Trees skipped without a recorded decision	Folders the first pass passed over with no reason written down. Several are large or awkward; a recorded `deferred` with what it would take is a perfectly good answer here, and far better than silence.

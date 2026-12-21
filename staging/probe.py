@@ -133,7 +133,7 @@ def probe_study(row: dict, search_name: str, caps: dict, keep: bool, dry_run: bo
                 result["claimed_layout"] = rf.claimed_layout or result["claimed_layout"] or "NA"
                 result["claimed_platform"] = rf.claimed_platform or result["claimed_platform"]
                 result["claimed_selection"] = rf.claimed_selection or result["claimed_selection"]
-                if ledger.done(rf.name):
+                if ledger.done(rf.name, tmp):
                     continue
                 fr = src.fetch(rf, tmp)
                 ledger.record(study_key=study_key, accession=run, sample=sample["sample"],
@@ -151,7 +151,18 @@ def probe_study(row: dict, search_name: str, caps: dict, keep: bool, dry_run: bo
         if result["seconds"]:
             result["throughput_mb_s"] = round(result["bytes"] / 1048576 / result["seconds"], 2)
 
-        if result["files_fetched"]:
+        complete = (result["files_fetched"] > 0
+                    and result["files_fetched"] == result["files_expected"])
+        if result["files_fetched"] and not complete:
+            # Assessing a partial fetch and calling it ready is how a study with missing mates or a
+            # failed run looks runnable. Say what happened instead.
+            result["pipeline_verdict"] = "fetch-failed"
+            result["blocking_reason"] = (
+                f"only {result['files_fetched']} of {result['files_expected']} files arrived; "
+                "the sample was not assessed because it is incomplete"
+                + (f". First error: {result['blocking_reason']}" if result["blocking_reason"] not in ("", "NA") else ""))
+            r.state = "failed"
+        elif complete:
             r.state = "fetched"
             obs = observe(fetched, kind)
             result.update(

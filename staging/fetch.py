@@ -62,8 +62,39 @@ def plan_study(accession: str, patient_regex: str | None, source_name: str):
         "platform": "; ".join(platforms),
         "selection": "",
     }
+    # Sizes here are the ENA record's, which describe ENA's FASTQ. The route actually used may
+    # carry different objects entirely - the AWS mirror serves a .sra of a different size - so this
+    # is a budget estimate and is labelled as one. resolve_plan() below asks the real route.
     bytes_total = sum(p["bytes"] for p in patients)
+    if not runs:
+        raise SystemExit(f"{accession}: enumerated {len(patients)} patient(s) and no runs. "
+                         "An empty plan is not a successful plan.")
     return patients, runs, claimed, bytes_total
+
+
+def resolve_plan(runs: list[str], source_name: str) -> tuple[int, int, bool]:
+    """Ask the route that will actually be used: (files, bytes, every_size_known).
+
+    The record's figure and the route's can differ by gigabytes per run, so a limit checked against
+    the wrong one is not a limit. Where a source will not state a size, that is reported rather than
+    treated as zero.
+    """
+    files = total = 0
+    all_known = True
+    for run in runs:
+        srcs = for_accession(run, prefer=source_name)
+        if not srcs:
+            all_known = False
+            continue
+        for rf in srcs[0].resolve(run):
+            if not rf.url:
+                continue
+            files += 1
+            if rf.bytes_expected:
+                total += rf.bytes_expected
+            else:
+                all_known = False
+    return files, total, all_known
 
 
 def capability_gate(claimed: dict, caps: dict) -> tuple[bool, str]:
@@ -141,10 +172,19 @@ def fetch_one(row: dict, study_key: str, search_dir: Path, a) -> int:
     caps = load_capabilities()
     runnable, why = capability_gate(claimed, caps)
 
-    gb = bytes_total / 1e9
+    route_files, route_bytes, all_known = resolve_plan(runs, source_name)
+    if route_files == 0:
+        print(f"study      {study_key} ({accession})")
+        print("No file is served for any run of this study by the chosen route.")
+        return 1
+    # The limit and the disk check are enforced against the route that will actually run.
+    bytes_plan = route_bytes if route_bytes else bytes_total
+    gb = bytes_plan / 1e9
     print(f"study      {study_key} ({accession})")
-    print(f"patients   {len(patients)}   runs {len(runs)}")
-    print(f"size       {gb:.1f} GB as the record states it")
+    print(f"patients   {len(patients)}   runs {len(runs)}   files {route_files}")
+    print(f"size       {gb:.1f} GB via {source_name}"
+          + ("" if all_known else "  (some sizes not stated; this is a floor)")
+          + f"   [record states {bytes_total/1e9:.1f} GB]")
     print(f"source     {source_name}" + ("" if a.source else "  (default)"))
     print(f"claimed    layout={claimed['layout']} platform={claimed['platform'] or '?'}")
     print(f"pipeline   {'can run this' if runnable else 'CANNOT run this'}: {why}")
@@ -168,7 +208,7 @@ def fetch_one(row: dict, study_key: str, search_dir: Path, a) -> int:
             else req.work_dir_for(search_dir.name, study_key, "study"))
     dest.mkdir(parents=True, exist_ok=True)
     free = shutil.disk_usage(dest).free
-    if free < bytes_total * 1.1:
+    if free < bytes_plan * 1.1:
         print(f"\nonly {free/1e9:.1f} GB free where {gb*1.1:.1f} GB is needed.")
         return 1
 
@@ -191,7 +231,7 @@ def fetch_one(row: dict, study_key: str, search_dir: Path, a) -> int:
         for rf in src.resolve(run):
             if not rf.url:
                 continue
-            if ledger.done(rf.name):
+            if ledger.done(rf.name, dest):
                 skipped += 1
                 continue
             fr = src.fetch(rf, dest)

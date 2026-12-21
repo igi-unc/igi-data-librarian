@@ -109,10 +109,33 @@ class Ledger:
                 for r in csv.DictReader(fh, delimiter="\t"):
                     self.rows[r["file"]] = r
 
-    def done(self, filename: str) -> bool:
-        """True where this file already arrived and passed every check it could."""
+    def done(self, filename: str, dest: Path | None = None) -> bool:
+        """True where this file already arrived AND is still there at the stated size.
+
+        A remembered verdict is not evidence of a present file. The ledger once said `ok` for files
+        a probe had since deleted, so a resumed fetch skipped them and produced a study with holes
+        and no error. Reuse now requires a receipt: the file exists and its size matches what was
+        recorded.
+        """
         r = self.rows.get(filename)
-        return bool(r) and r.get("state") == "ok"
+        if not r or r.get("state") != "ok":
+            return False
+        if dest is None:
+            return False          # no destination to check against is not a reason to trust the row
+        f = Path(dest) / filename
+        if not f.exists():
+            r["state"] = "missing-at-destination"
+            r["error"] = "recorded ok, but absent when checked; will be fetched again"
+            return False
+        try:
+            recorded = int(r.get("bytes_got") or 0)
+        except ValueError:
+            recorded = 0
+        if recorded and f.stat().st_size != recorded:
+            r["state"] = "size-changed-at-destination"
+            r["error"] = f"recorded {recorded} bytes, found {f.stat().st_size}; will be fetched again"
+            return False
+        return True
 
     def record(self, *, study_key, accession, sample, source, url, result) -> None:
         self.rows[result.name] = {

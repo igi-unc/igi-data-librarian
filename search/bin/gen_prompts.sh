@@ -16,8 +16,12 @@
 #   {{GOAL}}             <search_dir>/_build/goal.md         - what this search is for
 #   {{TIER0}}            <search_dir>/_build/tier0.md        - the gate applied before all else
 #   {{MINIMUM_SET}}      <search_dir>/_build/minimum_set.md  - what counts as the set being present
-#   {{PARTITION}}        <search_dir>/<topic>/partition.md    - on-disk searches: the folders THIS
-#                        searcher owns. Per topic, not per search, because each gets its own slice.
+#   {{PARTITION}}        the starting points THIS topic owns. For an on-disk search these are real
+#                        filesystem paths and must not enter this repository, so the search names a
+#                        roots file by a logical name in _build/roots.pointer and the path is
+#                        resolved as $SEARCH_ROOTS_DIR/<name>.tsv (search/config.sh). Columns:
+#                        topic, root, entry, note. A <topic>/partition.md still works where the
+#                        starting points are not sensitive.
 #   {{KNOWN_HOLDINGS}}   lines from KNOWN_HOLDINGS_FILE (search/config.sh), each as a bullet, so the
 #                        list of what the group already holds stays OUT of this repository. With no
 #                        such file the placeholder becomes a sentence saying nothing is pre-excluded.
@@ -65,6 +69,18 @@ part() {
   if [ -f "$build/$1" ]; then cat "$build/$1"
   else echo "MISSING: $build/$1 was not provided" >&2; echo "**MISSING SECTION: $1**"; fi
 }
+# Resolve the roots file, if this search names one. The repository holds a logical name only.
+roots_file=""
+if [ -f "$build/roots.pointer" ]; then
+  roots_name=$(tr -d '[:space:]' < "$build/roots.pointer")
+  if [ -z "${SEARCH_ROOTS_DIR:-}" ]; then
+    echo "This search names a roots file ('$roots_name') but SEARCH_ROOTS_DIR is unset in search/config.sh." >&2
+    exit 2
+  fi
+  roots_file="$SEARCH_ROOTS_DIR/$roots_name.tsv"
+  [ -f "$roots_file" ] || { echo "Roots file not found: $roots_file" >&2; exit 2; }
+fi
+
 GOAL=$(part goal.md)
 TIER0=$(part tier0.md)
 MINIMUM_SET=$(part minimum_set.md)
@@ -80,9 +96,16 @@ tail -n +2 "$build/topics.tsv" | while IFS=$'\t' read -r key agents title body; 
     d="$search_dir/$key/$a"
     if [ -f "$d/RESPONSE.md" ]; then echo "skip $key/$a: RESPONSE.md present" >&2; continue; fi
     mkdir -p "$d"
-    # Per-topic partition, for on-disk searches; empty and harmless for public ones.
-    if [ -f "$search_dir/$key/partition.md" ]; then PARTITION=$(cat "$search_dir/$key/partition.md")
-    else PARTITION="(no partition file: this search is not partitioned by folder)"; fi
+    # Per-topic starting points. A roots file outside the repository takes precedence; a
+    # partition.md beside the topic is the fallback for searches whose roots are not sensitive.
+    if [ -n "${roots_file:-}" ] && [ -f "$roots_file" ]; then
+      PARTITION=$(awk -F'\t' -v t="$key" 'NR>1 && $1==t {printf "* %s/%s%s\n", $2, $3, ($4==""?"":"  - "$4)}' "$roots_file")
+      [ -n "$PARTITION" ] || PARTITION="(the roots file names no starting point for this topic)"
+    elif [ -f "$search_dir/$key/partition.md" ]; then
+      PARTITION=$(cat "$search_dir/$key/partition.md")
+    else
+      PARTITION="(no roots file and no partition file: this search is not partitioned by folder)"
+    fi
 
     TOPIC_TITLE="$title" TOPIC_BODY="$body" KNOWN_HOLDINGS="$known" \
     GOAL="$GOAL" TIER0="$TIER0" MINIMUM_SET="$MINIMUM_SET" PARTITION="$PARTITION" \

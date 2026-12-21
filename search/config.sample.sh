@@ -47,3 +47,13 @@ STAGING_TMP_ROOT=
 # what the pipeline can actually handle. Not required to run a probe; required to refresh the
 # capability matrix. Nothing is written to it.
 WORKFLOW_CHECKOUT=
+
+# The service's SQLite store (staging/store.py). It records destinations, which are filesystem
+# paths, so it must live OUTSIDE this public repository. Default: a sibling of the checkout.
+STORE_PATH=
+
+# Folder holding each search's roots file (the starting points a search partitions among its
+# agents). These are real filesystem paths, so they live OUTSIDE this public repository; a search
+# names its file by a logical name in <search>/_build/roots.pointer, resolved as
+# $SEARCH_ROOTS_DIR/<name>.tsv. Columns: topic, root, entry, note.
+SEARCH_ROOTS_DIR=
