@@ -99,3 +99,7 @@ reports/**/*.typ
 # without rendering it, and they are small. This re-includes them past the data/ rule above.
 !reports/**/data/
 !reports/**/data/*.tsv
+
+# Job exports. These are a convenience view of the SQLite store, which is the authority and lives
+# outside the checkout; they carry destination paths, and this repository is public.
+requests/

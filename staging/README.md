@@ -95,6 +95,22 @@ silently drop is the most expensive mistake available here, and it is not hypoth
 study to reach this point is 345.6 GB of single-end reads, which LENS prepares and then drops with
 no error. `--force` overrides and records the reason in the request.
 
+## Where state lives
+
+The authority is a **SQLite store outside the checkout** (`STORE_PATH` in `search/config.sh`,
+default a sibling of the repository). It holds jobs and their files, with opaque per-invocation job
+ids, a durable claim and heartbeat so a dead worker is distinguishable from a slow one, every
+attempt rather than only the latest state, and a pollable `status()`.
+
+TSV is kept as an export for reading and sharing — `requests/<search>/<study>/<scope>/` — and is
+**gitignored**: those tables carry destination paths, and this repository is public. The store is
+the authority; the TSV is a view of it.
+
+Reuse rests on a **receipt**, not a remembered verdict: a file recorded `ok` is skipped only if it
+is still present at the destination at the recorded size. The ledger once said `ok` for files a
+probe had since deleted, so a resumed fetch skipped them and produced a study with holes and no
+error.
+
 ## Verdicts
 
 Probe verdicts are their own small vocabulary and deliberately **not** the search's `lens-*` labels:
