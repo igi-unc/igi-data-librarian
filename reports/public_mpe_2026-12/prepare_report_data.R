@@ -53,29 +53,33 @@ recs <- rd(file.path(search_dir, "records.tsv"))
 sets <- rd(file.path(search_dir, "sample_sets.tsv"))
 wr <- function(d, f) fwrite(d, file.path(out_dir, f), sep = "\t")
 
-# ---- collapse observations into studies ----------------------------------------------------------
-# A study is not a row and not an accession: one study can hold several accessions (a GEO series for
-# RNA and a BioProject for exomes), and one accession can be screened by several agents. Rows are
-# therefore joined into studies by union-find, linking:
-#   * rows sharing an accession, across agents;
-#   * rows sharing a study_key WITHIN one agent, which is what study_key is for. Keys are not joined
-#     across agents, because two agents invent keys independently and may reuse a name.
-# Without this the count runs well above the search's distinct-accession count, by splitting studies
-# that were deposited in more than one place.
+# ---- study identity -------------------------------------------------------------------------
+# Resolved once at merge by search/bin/resolve_identity.py and carried in `_study_id`, so this
+# report, the approval sheet and any other consumer group studies the same way. It used to be
+# computed here and nowhere else, which meant the approval sheet grouped by study_key instead and
+# drafted one study as two rows whenever two agents named it differently.
 recs[, label := LABEL_OF[verdict]]
 stopifnot(!any(is.na(recs$label)))   # a verdict with no label is a schema change, not a data error
-recs[, row_id := .I]
+
+# The bare accession is used for reporting whichever branch runs, so compute it unconditionally.
 recs[, acc_key := fifelse(
   !accession %in% c("none", "NA") & !grepl("^NA |no accession", accession),
   sub(" *\\(.*$", "", accession), NA_character_)]
 
-parent <- seq_len(nrow(recs))
-findp <- function(i) { while (parent[i] != i) { parent[i] <<- parent[parent[i]]; i <- parent[i] }; i }
-unite <- function(a, b) { ra <- findp(a); rb <- findp(b); if (ra != rb) parent[ra] <<- rb }
-link_within <- function(idx) if (length(idx) > 1L) for (k in 2:length(idx)) unite(idx[1], idx[k])
-invisible(recs[!is.na(acc_key), link_within(row_id), by = acc_key])
-invisible(recs[!is.na(study_key) & study_key != "NA", link_within(row_id), by = .(`_source`, study_key)])
-recs[, study := vapply(row_id, findp, integer(1))]
+if ("_study_id" %in% names(recs)) {
+  recs[, study := `_study_id`]
+} else {
+  # Fallback for a search merged before identity was resolved at merge: same rule, computed here.
+  message("note: no _study_id column; resolving identity in the report. Re-run merge.sh to fix.")
+  recs[, row_id := .I]
+  parent <- seq_len(nrow(recs))
+  findp <- function(i) { while (parent[i] != i) { parent[i] <<- parent[parent[i]]; i <- parent[i] }; i }
+  unite <- function(a, b) { ra <- findp(a); rb <- findp(b); if (ra != rb) parent[ra] <<- rb }
+  link_within <- function(idx) if (length(idx) > 1L) for (k in 2:length(idx)) unite(idx[1], idx[k])
+  invisible(recs[!is.na(acc_key), link_within(row_id), by = acc_key])
+  invisible(recs[!is.na(study_key) & study_key != "NA", link_within(row_id), by = .(`_source`, study_key)])
+  recs[, study := as.character(vapply(row_id, findp, integer(1)))]
+}
 
 recs[, label_rank := match(label, LABELS)]
 studies <- recs[order(label_rank), .(

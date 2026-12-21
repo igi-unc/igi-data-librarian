@@ -2,5 +2,5 @@ axis	records	studies	usable	gated_out	cli	topic
 seq_archives/claude	82	64	20	32	claude	seq_archives
 seq_archives/codex	53	50	13	35	codex	seq_archives
 controlled_archives/claude	43	41	7	30	claude	controlled_archives
-lit_meso_effusion/claude	37	31	2	23	claude	lit_meso_effusion
+lit_meso_effusion/claude	37	29	2	22	claude	lit_meso_effusion
 lit_carcinoma_mpe/claude	28	27	5	11	claude	lit_carcinoma_mpe

@@ -59,17 +59,29 @@ def check_table(path, schema_name, problems, warnings, require_matrix_dir=None):
     key = "required" if schema_name.startswith("records") else "required_for"
     # `merge` and `derived` columns are added by tooling after an agent writes its table, so a file
     # is valid with or without them.
-    added_later = {"merge", "derived"}
+    # The marker is `tooling`, not `derived`: `derived` is also a VERDICT, so a column whose
+    # required_for was `derived` (required for rows with that verdict) was misread as
+    # tool-added and the whole header check went wrong.
+    added_later = {"merge", "tooling"}
     expected = [s["column"] for s in schema if s[key] not in added_later]
     merged = [s["column"] for s in schema]
     header, rows = read_tsv(path)
     if not header:
         problems.append(f"{path}: empty file")
         return
-    if header != expected and header != merged:
-        extra = [c for c in header if c not in merged]
-        missing = [c for c in merged if c not in header]
-        problems.append(f"{path}: header mismatch; missing {missing or 'none'}, unexpected {extra or 'none'}")
+    # Columns are added in stages: an agent writes the base set, merge.sh appends its own, and
+    # catalog.py appends more. A table is valid at any stage, so require the base set in order and
+    # allow any subset of the later-added columns after it - not one of two exact shapes, which
+    # rejected a merged table that had simply not been catalogued yet.
+    later = [s["column"] for s in schema if s[key] in added_later]
+    if header[:len(expected)] != expected:
+        missing = [c for c in expected if c not in header]
+        wrong = [c for c in header[:len(expected)] if c not in expected]
+        problems.append(f"{path}: header mismatch; missing {missing or 'none'}, unexpected {wrong or 'none'}")
+        return
+    stray = [c for c in header[len(expected):] if c not in later]
+    if stray:
+        problems.append(f"{path}: unexpected column(s) after the base set: {stray}")
         return
     idx = {c: i for i, c in enumerate(header)}
     specs = {s["column"]: s for s in schema}
@@ -83,6 +95,11 @@ def check_table(path, schema_name, problems, warnings, require_matrix_dir=None):
             if value.strip() == "":
                 problems.append(f"{path}:{n}: column '{col}' is empty (use NA)")
             vals = allowed(specs.get(col, {}))
+            # The prompt tells agents to write NA for anything genuinely unknown and never to leave
+            # a cell empty. An enumerated column must therefore accept NA, or the instruction and
+            # the schema contradict each other - which is what produced nine of these errors.
+            if vals and value == "NA":
+                continue
             if vals and value not in vals:
                 if leading_token(value) in vals:
                     warnings.append(f"{path}:{n}: column '{col}' = '{value}' carries a qualifier")

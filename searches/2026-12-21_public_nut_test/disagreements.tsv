@@ -1,0 +1,5 @@
+accession	repository	verdicts	n_observations	seen_by	url
+GSE241477	GEO	duplicate;tier0-fail	2	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE241477
+GSE142481	GEO	tier0-fail;not-patient-data	2	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE142481
+GSE228533	GEO	tier0-fail;not-patient-data	2	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE228533
+GSE338339	GEO	tier0-fail;not-patient-data	2	NA	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE338339

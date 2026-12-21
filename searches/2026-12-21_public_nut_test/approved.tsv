@@ -1,0 +1,16 @@
+# Studies drafted from this search's sample sets by staging/catalog.py. EVERY ROW STARTS
+# `approved = no`: drafting is not approving, and the gate refuses anything not changed to
+# `yes` by a person. Re-running keeps decisions already made here and adds only new studies.
+#
+# scope          patient | study
+# source         blank for the registry's preference order, or a source name to force one
+# patient_regex  how this study's sample aliases encode a patient; first capture group is
+#                the key. Without it a probe fetches one library and says so.
+# note           carries the search's verdict and whether this toolchain can fetch it:
+#                yes | resolve-only (describable, not downloadable) | no-source
+study_key	accession	approved	scope	source	patient_regex	approved_by	approved_on	note
+EGAS00001001934	EGAS00001001934	no	patient			NA	NA	lens-only; also called Lee2017_AnnOncol, Lee2017_NMC; fetchable=resolve-only via ega; patients=2; not stated
+GSE241474	GSE241474	no	patient			NA	NA	lens-minus; fetchable=yes via geo; patients=1; not stated
+PMC11520346	NA	no	patient			NA	NA	lens-minus; fetchable=no-source via NA; patients=54; NA
+PRJNA339503	PRJNA339503	no	patient			NA	NA	lens-only; fetchable=yes via ena; patients=1; NA
+SAMD01928453	SAMD01928453	no	patient			NA	NA	lens-minus; also called Liang2026_FrontOncol, noncanonical_WCH2026; fetchable=yes via ena; patients=3; not stated

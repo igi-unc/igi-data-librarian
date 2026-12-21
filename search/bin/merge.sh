@@ -100,6 +100,11 @@ awk -F'\t' -v OFS='\t' '
 # disagreements.tsv - accessions given more than one verdict. These need a person, not a merge rule.
 awk -F'\t' 'NR==1 || ($3 ~ /;/)' accessions.tsv > disagreements.tsv
 
+# Study identity, resolved once here rather than recomputed by each consumer. Without this the
+# approval sheet grouped by study_key and drafted one study as two rows when two agents named it
+# differently.
+python3 -I "$(dirname "$0")/resolve_identity.py" "$search_dir"
+
 printf 'records.tsv      %s rows from %s agents\n' "$(( $(wc -l < records.tsv) - 1 ))" "${#agents[@]}"
 printf 'sample_sets.tsv  %s rows\n' "$(( $(wc -l < sample_sets.tsv) - 1 ))"
 printf 'accessions.tsv   %s distinct accessions\n' "$(( $(wc -l < accessions.tsv) - 1 ))"

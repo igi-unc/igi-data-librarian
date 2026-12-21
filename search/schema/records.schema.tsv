@@ -12,3 +12,4 @@ already_known	yes	yes|no	Whether the commissioning group already held or had ass
 blocked_by	yes	free text or `NA`	What prevented assessment, for unreadable rows.
 _source	merge	free text	Added by merge.sh: the agent folder the row came from. Not written by agents.
 _regraded	merge	free text or `NA`	Added by merge.sh: the column re-graded for this row and the change made. Not written by agents.
+_study_id	tooling	free text	Added by search/bin/resolve_identity.py at merge: the study this row belongs to, resolved by union-find over shared accessions and agent-scoped study keys. Every consumer groups by this, so two agents naming one study differently cannot produce two studies.

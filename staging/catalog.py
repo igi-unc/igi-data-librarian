@@ -121,7 +121,9 @@ def draft_approved(search_dir: Path, rows: list[dict], force: bool) -> Path:
     for row in rows:
         if row.get("verdict") not in DRAFTABLE:
             continue
-        key = row.get("study_key") or row.get("set") or ""
+        # Group by the identity resolved at merge, not by study_key: two agents name one study
+        # differently, and grouping by their names drafts it twice.
+        key = row.get("_study_id") or row.get("study_key") or row.get("set") or ""
         if not key:
             continue
         # One row per study: keep the richest verdict seen for it.
@@ -135,7 +137,10 @@ def draft_approved(search_dir: Path, rows: list[dict], force: bool) -> Path:
         if prior:                      # a decision already made is never overwritten
             written.append({c: prior.get(c, "") for c in APPROVED_COLUMNS})
             continue
-        note = (f"{row.get('verdict')}; fetchable={row.get('_fetchable')}"
+        keys = sorted({r.get("study_key") for r in rows
+                       if (r.get("_study_id") or r.get("study_key")) == key and r.get("study_key")})
+        alias = f"; also called {', '.join(k for k in keys if k != key)}" if len(keys) > 1 else ""
+        note = (f"{row.get('verdict')}{alias}; fetchable={row.get('_fetchable')}"
                 f" via {row.get('_fetch_source') or 'NA'}"
                 f"; patients={row.get('patients') or '?'}"
                 f"; {row.get('size_stated') or 'size not stated'}")
