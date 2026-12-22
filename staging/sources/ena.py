@@ -10,14 +10,16 @@ the NCBI route with `--include-technical` to get all three. So this source compa
 FASTQ files offered against what the record claims the layout is, and says so when they disagree
 rather than quietly handing back a short list.
 
-**Its transfer host is unreliable, and retrying is not enough for a large file.** Measured on one
-real probe of a 3.27 GB file from a compute node: eight attempts over 47 minutes, resuming each
-time, reached **86%** and then met `Connection refused` again; its 3.31 GB mate never started. An
-earlier run with three attempts reached 24%. So patience helps materially and does not solve it.
+**Its transfer host drops connections, and a counted retry budget is the wrong defence.** Measured
+on one real probe of a 3.27 GB file from a compute node: three attempts reached 24%, eight reached
+86% over 47 minutes — about one attempt short — and its 3.31 GB mate never started. Each attempt
+that connected resumed and advanced; what ended the run was the budget, not the host.
 
-Treat this source as **good for small files and for metadata, and a fallback for bulk**. The SRA
-mirror moved the same study's data at 21 MB/s without a single retry; where both serve a run, that
-is the route for anything large, and the `.sra` conversion it requires costs nothing in fidelity.
+So retries here are **progress-aware**: only consecutive attempts that move nothing count against
+the budget, under an hour-per-file ceiling. And this source is **not selected automatically for
+files over 2 GB** where another serves the same run — not because it cannot do it, but because the
+mirror does it 20x faster without dropping anything. Below 2 GB it is reliable and direct, and it
+remains the only source that can enumerate a study at all.
 """
 from __future__ import annotations
 
@@ -53,10 +55,19 @@ class EnaSource(Source):
             # still to come and refused the next connection outright, three times each. Resume
             # means an extra attempt continues rather than restarts, so patience is cheap here and
             # three attempts is simply too few.
-            # Eight, not three: an earlier three-attempt budget gave up at 24% of a 3.27 GB file
-            # where eight reached 86%. It still is not enough for a file that size, which is why
-            # this is a fallback for bulk rather than a peer of the mirror.
-            fetch_attempts=8,
+            # Six consecutive no-progress attempts, not six attempts: every attempt that connects
+            # to this host resumes and advances, and giving up on those was the real fault. A fixed
+            # count of 3 stopped at 24% of a 3.27 GB file and 8 stopped at 86% - about one attempt
+            # short - which is what showed the count itself to be the wrong abstraction.
+            fetch_attempts=6,
+            # An hour per file. Long enough for a multi-GB transfer that keeps advancing at this
+            # host's rate, short enough that a dribbling connection is abandoned rather than
+            # occupying a worker all day.
+            fetch_max_seconds=3600,
+            # Do not pick this route automatically for anything over 2 GB while another source
+            # serves the same run. Below that it is reliable; above it, the mirror is 20x faster
+            # and does not drop connections.
+            auto_select_max_bytes=2_000_000_000,
             caveats=(
                 "serves only the cDNA read of 10x runs; index and barcode reads are not offered",
                 "transfer host closes connections mid-stream and refuses connections for long "

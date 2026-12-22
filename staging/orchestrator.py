@@ -234,22 +234,39 @@ def resolve_route(runs: list[str], source_name: str | None):
     The record's size and the route's differ - the AWS mirror serves a `.sra` of a different size
     from ENA's FASTQ - so a budget checked against the record is not a budget.
     """
-    plan, total, all_known = [], 0, True
+    plan, total, all_known, notes = [], 0, True, []
     for run in runs:
         srcs = for_accession(run, prefer=source_name)
         if not srcs:
             all_known = False
             continue
         src = srcs[0]
-        for rf in src.resolve(run):
-            if not rf.url:
-                continue
+        files = [rf for rf in src.resolve(run) if rf.url]
+
+        # A source may declare a size above which it should not be chosen automatically. ENA does:
+        # it serves multi-GB files, it just drops connections doing it, while the mirror does not.
+        # The ceiling only applies when the caller did not force this source and another can serve
+        # the run - a slow route is better than no route.
+        cap = src.capabilities().auto_select_max_bytes
+        biggest = max((rf.bytes_expected or 0 for rf in files), default=0)
+        if cap and biggest > cap and not source_name:
+            alternative = next((o for o in srcs[1:] if not o.capabilities().resolve_only), None)
+            if alternative is not None:
+                notes.append(f"{run}: {biggest/1e9:.1f} GB is over {src.name}'s {cap/1e9:.0f} GB "
+                             f"auto-select limit; using {alternative.name}")
+                src = alternative
+                files = [rf for rf in alternative.resolve(run) if rf.url]
+            else:
+                notes.append(f"{run}: {biggest/1e9:.1f} GB is over {src.name}'s limit and nothing "
+                             "else serves it; proceeding on the slow route")
+
+        for rf in files:
             plan.append((src, run, rf))
             if rf.bytes_expected:
                 total += rf.bytes_expected
             else:
                 all_known = False
-    return plan, total, all_known
+    return plan, total, all_known, notes
 
 
 def claimed_from(patients: list[dict]) -> dict:
@@ -355,7 +372,9 @@ def run_study(row: dict, search: str, policy: Policy, caps: dict | None = None,
     out.claimed = claimed_from(selected)
 
     # 3. what the route will actually serve
-    plan, bytes_planned, all_known = resolve_route(runs, source_name)
+    plan, bytes_planned, all_known, route_notes = resolve_route(runs, source_name)
+    if route_notes:
+        out.note = (out.note + " | " if out.note else "") + "; ".join(route_notes[:3])
     out.bytes_planned, out.sizes_all_known = bytes_planned, all_known
     out.files_expected = len(plan)
     if not plan:

@@ -72,9 +72,17 @@ class SourceCapabilities:
     # for access - and an application made without it is wasted effort. So a resolve-only source
     # answers resolve() fully and refuses fetch() with the route named, rather than being absent.
     resolve_only: bool = False
-    # How many times to try one file. A host that closes connections mid-stream needs more
-    # patience than a reliable one, and resume means each attempt continues rather than restarts.
+    # Consecutive attempts that make NO progress before giving up. An attempt that moves bytes
+    # does not spend the budget, because resume means it was useful: a fixed count of total tries
+    # is the wrong abstraction, and picking 8 of them was the wrong number for a 3.27 GB file that
+    # needed about 9.
     fetch_attempts: int = 3
+    # Wall-clock ceiling for one file, so "retry while progressing" cannot run forever against a
+    # host that dribbles. None means no ceiling.
+    fetch_max_seconds: int | None = None
+    # Above this, do not pick this source automatically when another can serve the same data. It
+    # stays available when forced or when nothing else serves the run.
+    auto_select_max_bytes: int | None = None
 
 
 @dataclass
@@ -190,9 +198,19 @@ class Source:
 
         start = time.time()
         rc, err = 1, ""
-        for attempt in range(1, attempts + 1):
+        stale = 0              # consecutive attempts that moved nothing
+        attempt = 0
+        budget_s = caps.fetch_max_seconds
+        while stale < attempts:
+            attempt += 1
             res.attempts = attempt
             attempt_started = time.time()
+            before = part.stat().st_size if part.exists() else 0
+            if budget_s and (time.time() - start) > budget_s:
+                err = (f"gave up after {int(time.time() - start)}s, over this source's "
+                       f"{budget_s}s ceiling for one file")
+                rc = rc or 1
+                break
             cmd = ["curl", "--fail", "--location", "--silent", "--show-error",
                    "--continue-at", "-", "--connect-timeout", "30",
                    "--max-time", str(timeout_s), "--output", str(part), rf.url]
@@ -213,16 +231,19 @@ class Source:
                     proc.kill()
                 proc.wait(timeout=10)
                 raise
+            after = part.stat().st_size if part.exists() else 0
             res.attempt_log.append((
-                attempt, round(time.time() - attempt_started, 1),
-                part.stat().st_size if part.exists() else 0,
+                attempt, round(time.time() - attempt_started, 1), after,
                 "" if rc == 0 else f"curl exit {rc}: {err[:120]}"))
             if rc == 0:
                 break
+            # Progress resets the budget: an attempt that resumed 400 MB before the host dropped
+            # it is evidence the route works, not evidence it is hopeless.
+            stale = 0 if after > before else stale + 1
             # A refused connection or a closed stream is a transport problem, not absence.
             # Why: a HEAD 404 and a 405 were both once read as "this service is unusable"; they
             # were neither. Transport failures are retried and reported as such.
-            time.sleep(min(60, 3 * 2 ** (attempt - 1)))
+            time.sleep(min(60, 3 * 2 ** min(stale, 5)))
 
         res.seconds = round(time.time() - start, 1)
         if rc != 0:

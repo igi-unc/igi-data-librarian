@@ -114,8 +114,18 @@ do, not less.
 
 **Measure a retry budget; do not reason about it.** Raising ENA's attempts from three to eight was
 argued from its error messages and looked obviously right. Tested on the same file, three attempts
-reached 24% and eight reached 86% — better, and still a failure. The budget was not the whole
-problem, and only running it said so.
+reached 24% and eight reached 86% — better, and still a failure.
+
+The arithmetic then showed the real fault: at 349 MB per attempt it needed about nine, so eight was
+short by roughly one. **A counted budget was the wrong abstraction, not merely the wrong number.**
+Retries are now progress-aware — only consecutive attempts that move nothing spend the budget,
+under a wall-clock ceiling per file — because an attempt that resumed 400 MB before the host
+dropped it is evidence the route works.
+
+And a source now declares a size above which it should not be chosen automatically while another
+can serve the same run. "Fallback for bulk" was a phrase that read as though the route worked; the
+honest statement is that below its ceiling it is reliable and above it something else should be
+used.
 
 **Give a flaky host more attempts, not the same as a reliable one.** EBI's transfer host closed one
 real probe's download with 2.47 GB still to come, then refused the next connection outright — three

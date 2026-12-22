@@ -2,4 +2,4 @@
 # Written by staging/study.py. Everything downstream reads this row exactly as it
 # reads a search's, so there is one code path rather than two.
 study_key	accession	approved	scope	source	patient_regex	samples	approved_by	approved_on	note
-PRJNA339503	PRJNA339503	yes	patient	ena		NMC_tumor_sample_P896	Nathan Wheeler (ENA retry test)	2026-12-22	named directly by accession, not found by a search
+PRJNA339503	PRJNA339503	yes	study	ena		NMC_tumor_sample_P896	Nathan Wheeler (ENA retry test)	2026-12-22	named directly by accession, not found by a search
