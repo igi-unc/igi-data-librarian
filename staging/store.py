@@ -28,6 +28,7 @@ from __future__ import annotations
 import os
 import socket
 import sqlite3
+import threading
 import time
 import uuid
 from contextlib import contextmanager
@@ -193,6 +194,58 @@ class Store:
     def heartbeat(self, job_id: str) -> None:
         self._conn.execute("UPDATE jobs SET heartbeat=? WHERE job_id=?", (now(), job_id))
 
+    @contextmanager
+    def beating(self, job_id: str, every_s: int = 60):
+        """Keep a job's heartbeat fresh for as long as this block runs.
+
+        Beating only between files was wrong: one legitimate transfer ran over thirty minutes with
+        its heartbeat frozen at the start time, so a job doing exactly what it should looked dead
+        and another worker could have claimed it and written the same destination.
+        """
+        stop = threading.Event()
+
+        def beat():
+            conn = sqlite3.connect(self.path, timeout=30, isolation_level=None)
+            try:
+                while not stop.wait(every_s):
+                    try:
+                        conn.execute("UPDATE jobs SET heartbeat=? WHERE job_id=?", (now(), job_id))
+                    except sqlite3.Error:
+                        pass        # a missed beat is not worth killing the transfer over
+            finally:
+                conn.close()
+
+        t = threading.Thread(target=beat, name=f"heartbeat-{job_id}", daemon=True)
+        t.start()
+        try:
+            yield
+        finally:
+            stop.set()
+            t.join(timeout=5)
+
+    def begin_file(self, job_id: str, *, name: str, accession: str, sample: str,
+                   source: str, url: str, bytes_expected: int | None) -> None:
+        """Record a file as being fetched, before it is.
+
+        Without this a long transfer showed nothing at all until it ended: the status a caller
+        polls was empty for the whole period it was most wanted.
+        """
+        with self.tx() as c:
+            c.execute(
+                "INSERT INTO files(job_id,name,accession,sample,source,url,state,bytes_expected,"
+                "updated) VALUES(?,?,?,?,?,?,'fetching',?,?) "
+                "ON CONFLICT(job_id,name) DO UPDATE SET state='fetching', updated=excluded.updated",
+                (job_id, name, accession, sample, source, url, bytes_expected, now()))
+
+    def progress(self, job_id: str, name: str, dest: Path) -> int:
+        """Bytes on disk for a file still in flight, read from its .part."""
+        part = Path(dest) / (name + ".part")
+        whole = Path(dest) / name
+        for f in (whole, part):
+            if f.exists():
+                return f.stat().st_size
+        return 0
+
     def finish(self, job_id: str, state: str, *, note: str = "",
                files_total: int = 0, files_ok: int = 0, bytes_total: int = 0) -> None:
         with self.tx() as c:
@@ -225,13 +278,19 @@ class Store:
             "SELECT state, COUNT(*) n FROM files WHERE job_id=? GROUP BY state", (job_id,))}
         got = self._conn.execute(
             "SELECT COALESCE(SUM(bytes_got),0) b FROM files WHERE job_id=?", (job_id,)).fetchone()["b"]
+        in_flight = [dict(r) for r in self._conn.execute(
+            "SELECT name, bytes_expected FROM files WHERE job_id=? AND state='fetching'", (job_id,))]
+        if in_flight and job["destination"]:
+            for f in in_flight:
+                f["bytes_on_disk"] = self.progress(job_id, f["name"], Path(job["destination"]))
         alive = None
         if job["state"] == "running" and job["heartbeat"]:
             try:
                 alive = (time.time() - datetime.fromisoformat(job["heartbeat"]).timestamp()) < STALE_AFTER_S
             except ValueError:
                 alive = False
-        return {**job, "files_by_state": tally, "bytes_got": got, "worker_alive": alive}
+        return {**job, "files_by_state": tally, "bytes_got": got, "worker_alive": alive,
+                "in_flight": in_flight}
 
     # ---- files -----------------------------------------------------------------------------------
 
