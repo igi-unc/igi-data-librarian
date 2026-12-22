@@ -180,7 +180,7 @@ Measured 2026-12-18, same run, 100 MB range, **from a compute node**:
 | source | throughput | delivers | notes |
 |---|---|---|---|
 | `sra_aws` | 21.0 MB/s | `.sra` | every read of a run; needs conversion before the pipeline reads it |
-| `ena` | 1.2 MB/s | FASTQ | direct, but **omits the index and barcode reads of 10x runs** |
+| `ena` | 1.2 MB/s | FASTQ | direct, but **omits the index and barcode reads of 10x runs**, and a multi-GB file may not complete at all |
 
 A complete 5.3 GB object came down from AWS in 340 s. Over a few hundred GB that is the difference
 between half a day and a week.
@@ -189,6 +189,11 @@ between half a day and a week.
 twice on the login node and completed cleanly on a compute node. Throughput was similar, so this is
 about reliability, not speed — and it matches an existing lab note that at least one other host
 rate-limits the login node specifically.
+
+**ENA is a fallback for bulk, not a peer.** A real probe of a 3.27 GB file took eight resumed
+attempts over 47 minutes to reach 86% before the host refused again, and its mate never started.
+The same study moved from the mirror at 21 MB/s with no retries. Use ENA for metadata, for small
+files, and where only it serves a run.
 
 **ENA can serve fewer reads than a run contains.** For 10x runs it offers only the cDNA read. The
 ENA source compares the files offered against the layout the record claims and says so, rather than

@@ -104,6 +104,10 @@ class FetchResult:
     size_status: str = "not-checked"       # matched | mismatch | unknown-expected
     content_check: str = "not-checked"     # ok | challenge-page | wrong-magic | empty
     error: str = ""
+    # One entry per attempt: (attempt, seconds, bytes_on_disk_after, error). The `attempts` count
+    # alone said "8 tries, final error X" and lost what happened in between - which is exactly the
+    # evidence needed to judge whether a host is slow, flaky, or refusing outright.
+    attempt_log: list = field(default_factory=list)
 
     def row(self) -> dict:
         return asdict(self)
@@ -188,6 +192,7 @@ class Source:
         rc, err = 1, ""
         for attempt in range(1, attempts + 1):
             res.attempts = attempt
+            attempt_started = time.time()
             cmd = ["curl", "--fail", "--location", "--silent", "--show-error",
                    "--continue-at", "-", "--connect-timeout", "30",
                    "--max-time", str(timeout_s), "--output", str(part), rf.url]
@@ -208,6 +213,10 @@ class Source:
                     proc.kill()
                 proc.wait(timeout=10)
                 raise
+            res.attempt_log.append((
+                attempt, round(time.time() - attempt_started, 1),
+                part.stat().st_size if part.exists() else 0,
+                "" if rc == 0 else f"curl exit {rc}: {err[:120]}"))
             if rc == 0:
                 break
             # A refused connection or a closed stream is a transport problem, not absence.

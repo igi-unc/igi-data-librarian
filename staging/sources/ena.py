@@ -10,10 +10,14 @@ the NCBI route with `--include-technical` to get all three. So this source compa
 FASTQ files offered against what the record claims the layout is, and says so when they disagree
 rather than quietly handing back a short list.
 
-**Its transfer host is unreliable and can be slow.** Connections close mid-stream and the host
-intermittently refuses new ones. The shared fetch() retries and resumes, which is enough; but
-throughput is recorded per file so the preference order between sources rests on measurement rather
-than on assumption.
+**Its transfer host is unreliable, and retrying is not enough for a large file.** Measured on one
+real probe of a 3.27 GB file from a compute node: eight attempts over 47 minutes, resuming each
+time, reached **86%** and then met `Connection refused` again; its 3.31 GB mate never started. An
+earlier run with three attempts reached 24%. So patience helps materially and does not solve it.
+
+Treat this source as **good for small files and for metadata, and a fallback for bulk**. The SRA
+mirror moved the same study's data at 21 MB/s without a single retry; where both serve a run, that
+is the route for anything large, and the `.sra` conversion it requires costs nothing in fidelity.
 """
 from __future__ import annotations
 
@@ -49,10 +53,14 @@ class EnaSource(Source):
             # still to come and refused the next connection outright, three times each. Resume
             # means an extra attempt continues rather than restarts, so patience is cheap here and
             # three attempts is simply too few.
+            # Eight, not three: an earlier three-attempt budget gave up at 24% of a 3.27 GB file
+            # where eight reached 86%. It still is not enough for a file that size, which is why
+            # this is a fallback for bulk rather than a peer of the mirror.
             fetch_attempts=8,
             caveats=(
                 "serves only the cDNA read of 10x runs; index and barcode reads are not offered",
-                "transfer host closes connections mid-stream and intermittently refuses them",
+                "transfer host closes connections mid-stream and refuses connections for long "
+                "stretches; a multi-GB file may not complete even with eight resumed attempts",
             ),
         )
 

@@ -112,6 +112,11 @@ do, not less.
 
 ## Transfers
 
+**Measure a retry budget; do not reason about it.** Raising ENA's attempts from three to eight was
+argued from its error messages and looked obviously right. Tested on the same file, three attempts
+reached 24% and eight reached 86% — better, and still a failure. The budget was not the whole
+problem, and only running it said so.
+
 **Give a flaky host more attempts, not the same as a reliable one.** EBI's transfer host closed one
 real probe's download with 2.47 GB still to come, then refused the next connection outright — three
 times each, which was the whole retry budget. Resume means an extra attempt continues rather than

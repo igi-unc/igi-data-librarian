@@ -313,10 +313,13 @@ class Store:
                  result.md5_published, result.md5_computed, result.checksum_status,
                  result.size_status, result.content_check, result.attempts, result.seconds,
                  result.throughput_mb_s, result.error, now()))
-            c.execute("INSERT INTO attempts(job_id,name,at,state,bytes_got,seconds,error) "
-                      "VALUES(?,?,?,?,?,?,?)",
-                      (job_id, result.name, now(), "ok" if result.ok else result.status,
-                       result.bytes_got, result.seconds, result.error))
+            log = getattr(result, "attempt_log", None) or [
+                (result.attempts, result.seconds, result.bytes_got, result.error)]
+            for n, secs, got, err in log:
+                c.execute("INSERT INTO attempts(job_id,name,at,state,bytes_got,seconds,error) "
+                          "VALUES(?,?,?,?,?,?,?)",
+                          (job_id, f"{result.name}#{n}", now(),
+                           "ok" if not err else "failed", got, secs, err))
 
     def file_row(self, job_id: str, name: str) -> dict | None:
         r = self._conn.execute("SELECT * FROM files WHERE job_id=? AND name=?",
