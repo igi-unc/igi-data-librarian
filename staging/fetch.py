@@ -58,6 +58,14 @@ def report(o) -> None:
             print("it costs nothing in fidelity, verified against the same run fetched from ENA.")
 
 
+def _dest(value: str | None):
+    """A destination is a filesystem path or a URI. Only the former becomes a Path: making a URI
+    one turned `gs://bucket/x` into a relative directory, so a remote destination was silently
+    treated as local and a fetch reported success having published nothing."""
+    if not value:
+        return None
+    return value if "://" in value else Path(value).expanduser()
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -78,7 +86,7 @@ def main() -> int:
 
     search_dir = Path(a.search) if Path(a.search).is_dir() else REPO / a.search
     policy = Policy.fetch(source=a.source or DEFAULT_SOURCE,
-                          dest=Path(a.dest).expanduser() if a.dest else None,
+                          dest=_dest(a.dest),
                           max_gb=a.max_gb, force=a.force, plan_only=not a.go)
 
     try:

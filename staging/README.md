@@ -128,6 +128,35 @@ That is the receipt rule working: a file recorded `ok` is reused only if it is s
 recorded size. A remembered verdict alone would have skipped all three and produced a study with
 holes and no error.
 
+## Destinations
+
+```
+--dest /path/to/study_data          a filesystem path
+--dest gs://bucket/incoming/public  a cloud bucket
+```
+
+Inferred from the target rather than chosen by a flag. **Data is always staged locally first and
+published once verified**: a bucket has nowhere to resume from, nothing to checksum before the
+object exists, and a truncated transfer would become a truncated object. So the order is fetch,
+verify, put, delete the local copy — which is also what a receiving system expects, since it checks
+checksums on arrival.
+
+A remote destination is **checked before any transfer**. Discovering at upload time that nothing
+can authenticate wastes however long the download took, which for a study is hours.
+
+| destination | scheme | credentials | verifies what it stored |
+|---|---|---|---|
+| `local` | `file` | no | no — a filesystem confirms by not failing |
+| `gcs` | `gs://` | yes | yes — MD5 compared where the object has one |
+
+GCS goes through `gcloud storage` rather than a client library: it is already how this cluster
+talks to GCS, carries the authentication a person already has, and needs nothing installed into an
+environment shared with the lab. A `Receipt` says `verified` only when a checksum was compared, not
+when a command exited zero; a composite object has no MD5, and the receipt says so instead of
+letting silence read as a mismatch.
+
+S3 and Azure are declared and not implemented, so a target naming one is refused by name.
+
 ## Where state lives
 
 The authority is a **SQLite store outside the checkout** (`STORE_PATH` in `search/config.sh`,

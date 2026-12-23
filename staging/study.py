@@ -124,10 +124,11 @@ def report(o, verb: str) -> None:
         print(f"claimed    layout={o.claimed.get('layout','?')} "
               f"platform={o.claimed.get('platform') or '?'}")
     planned = o.status == "planned"
+    refused = o.status == "refused"
     if o.observed_layout != "NA":
         extra = (f", reads {o.read_len_min}-{o.read_len_max} bp" if o.read_len_min else "")
         print(f"observed   layout={o.observed_layout}{extra}")
-    elif verb != "describe" and not planned:
+    elif verb != "describe" and not (planned or refused):
         print("observed   nothing read"
               + ("  (delivered format needs conversion first)" if o.conversion_required else ""))
     print(f"pipeline   {o.pipeline_verdict}: {o.blocking_reason}")
@@ -138,6 +139,8 @@ def report(o, verb: str) -> None:
         else:
             print("\nThis is the file manifest, which is public. The data is not: see the route "
                   "above\nfor what obtaining it would require.")
+    elif refused:
+        print(f"\nRefused: {o.blocking_reason}")
     elif planned:
         # Transfer stats for a run that deliberately transferred nothing read as a failure:
         # "0/19 file(s), 0.00 GB" is the correct outcome of a plan and the wrong thing to print.
@@ -150,6 +153,14 @@ def report(o, verb: str) -> None:
         if o.note:
             print(f"note       {o.note[:200]}")
 
+
+def _dest(value: str | None):
+    """A destination is a filesystem path or a URI. Only the former becomes a Path: making a URI
+    one turned `gs://bucket/x` into a relative directory, so a remote destination was silently
+    treated as local and a fetch reported success having published nothing."""
+    if not value:
+        return None
+    return value if "://" in value else Path(value).expanduser()
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
@@ -189,7 +200,7 @@ def main() -> int:
     else:
         policy = Policy.fetch(source=a.source or None, max_gb=a.max_gb, force=a.force,
                               plan_only=not a.go,
-                              dest=Path(a.dest).expanduser() if a.dest else None)
+                              dest=_dest(a.dest))
 
     outcome = run_study(row, f"adhoc_{accession}", policy)
     report(outcome, a.verb)

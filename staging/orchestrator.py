@@ -29,11 +29,12 @@ import signal
 import time
 import traceback
 from contextlib import contextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from staging import request as req
 from staging.inspect_data import Observation, assess, load_capabilities, observe
+from staging.destinations.registry import for_target
 from staging.sources.registry import DECLARED_NOT_IMPLEMENTED, enumerator_for, for_accession
 from staging.store import Store
 
@@ -107,7 +108,10 @@ class Policy:
     read_data: bool = True              # a probe opens the files; a fetch does not
     refuse_unrunnable: bool = False     # a fetch refuses; a probe reports and carries on
     source: str | None = None
-    dest: Path | None = None
+    # Where kept data ends up. A filesystem path, or gs://bucket/prefix. Data is always staged
+    # locally first and put here once verified: a bucket has nowhere to resume from and no way to
+    # check a file before the object exists.
+    dest: Path | str | None = None
     max_gb: float = 0.0
     force: bool = False
     plan_only: bool = False
@@ -402,9 +406,22 @@ def run_study(row: dict, search: str, policy: Policy, caps: dict | None = None,
 
     # 5. transfer
     store = store or Store()
-    dest = (policy.dest / study_key if policy.dest
-            else req.work_dir_for(search, study_key, policy.scope))
-    out.destination = str(dest)
+    # The working directory is always local. Where the policy names a remote destination, the data
+    # is verified here first and published afterwards.
+    remote = None
+    if policy.dest is not None and not isinstance(policy.dest, Path) and str(policy.dest).startswith(
+            ("gs://", "s3://", "az://")):
+        remote = for_target(str(policy.dest))
+        ok, why = (remote.preflight() if hasattr(remote, "preflight") else (True, ""))
+        if not ok:
+            out.status = "refused"
+            out.blocking_reason = f"destination unreachable before any transfer: {why}"
+            return out
+        dest = req.work_dir_for(search, study_key, policy.scope)
+    else:
+        dest = (Path(policy.dest) / study_key if policy.dest
+                else req.work_dir_for(search, study_key, policy.scope))
+    out.destination = str(policy.dest) if remote else str(dest)
     job_id = store.create_job(kind="probe" if policy.scope == "patient" else "fetch",
                               search=search, study_key=study_key, accession=accession,
                               scope=policy.scope, source=out.source, destination=str(dest),
