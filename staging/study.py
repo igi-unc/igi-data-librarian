@@ -123,10 +123,11 @@ def report(o, verb: str) -> None:
     if o.claimed.get("layout", "NA") not in ("NA", "", None) or o.claimed.get("platform"):
         print(f"claimed    layout={o.claimed.get('layout','?')} "
               f"platform={o.claimed.get('platform') or '?'}")
+    planned = o.status == "planned"
     if o.observed_layout != "NA":
         extra = (f", reads {o.read_len_min}-{o.read_len_max} bp" if o.read_len_min else "")
         print(f"observed   layout={o.observed_layout}{extra}")
-    elif verb != "describe":
+    elif verb != "describe" and not planned:
         print("observed   nothing read"
               + ("  (delivered format needs conversion first)" if o.conversion_required else ""))
     print(f"pipeline   {o.pipeline_verdict}: {o.blocking_reason}")
@@ -137,6 +138,10 @@ def report(o, verb: str) -> None:
         else:
             print("\nThis is the file manifest, which is public. The data is not: see the route "
                   "above\nfor what obtaining it would require.")
+    elif planned:
+        # Transfer stats for a run that deliberately transferred nothing read as a failure:
+        # "0/19 file(s), 0.00 GB" is the correct outcome of a plan and the wrong thing to print.
+        print(f"\nwould fetch {o.files_expected} file(s), {o.bytes_planned/1e9:.2f} GB")
     else:
         print(f"\n{o.files_fetched}/{o.files_expected} file(s), {o.bytes_got/1e9:.2f} GB "
               f"at {o.throughput_mb_s} MB/s, checksum {o.checksum_status}")
@@ -191,7 +196,7 @@ def main() -> int:
 
     if a.verb == "fetch" and not a.go:
         print("\nPlan only. Re-run with --go to transfer.")
-    if a.verb != "describe":
+    if a.verb != "describe" and outcome.status != "planned":
         out = sheet.parent / f"{a.verb}_results.tsv"
         with out.open("w", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=RESULT_COLUMNS, delimiter="\t", extrasaction="ignore")

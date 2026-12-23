@@ -118,6 +118,16 @@ sits behind the same agreement as the data — the study is described from its *
 instead: how many files, how large, how many carry a published checksum, and what obtaining them
 would require. That is exactly what has to be known before an access application is made.
 
+### Resume, proved
+
+A whole-study fetch of 19 files was run, then three files were interfered with — two deleted, one
+truncated to 1000 bytes — and the same command re-run. It transferred **0.04 GB instead of 0.32**,
+restored all 19, and repaired the truncated file to its full 22,909,008 bytes.
+
+That is the receipt rule working: a file recorded `ok` is reused only if it is still present at the
+recorded size. A remembered verdict alone would have skipped all three and produced a study with
+holes and no error.
+
 ## Where state lives
 
 The authority is a **SQLite store outside the checkout** (`STORE_PATH` in `search/config.sh`,
